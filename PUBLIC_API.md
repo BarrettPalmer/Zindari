@@ -70,6 +70,19 @@ WebApplication.run { Shop(address: $0) }
 show their page without loading a document. It is available only when compiling for WebAssembly.
 `dispatchFromBrowser`, `inputFromBrowser` and `navigateFromBrowser` are public for linkage only; do not call them.
 
+## ZindariServer
+
+| API | Behaviour |
+|---|---|
+| `ServerApplication(_:onError:)`, `respond(to:)` | Finds the first handler that fits and always gives a response |
+| `Handler(_:_:respond:)` | Answers one `Method` on one `Route`, with typed values |
+| `Request`, `RequestBody.collect(upTo:)` | An untrusted request; content is read with a limit |
+| `Response(text:)`, `ResponseBody(_:)`, `ResponseBody(streaming:)` | Complete or streamed content |
+| `RequestError(_:_:)` | Stops a request with a status and a message for the client |
+| `Headers`, `Status` | Case-insensitive names; values cannot add another header |
+
+`ZindariHummingbird` adds `serve(host:port:)` to `ServerApplication`. The API check does not cover adapters.
+
 ## ZindariModels
 
 | API | Behaviour |

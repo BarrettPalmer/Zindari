@@ -35,8 +35,8 @@ struct Main {
 - Typed routes, links and pages with browser history.
 - Browser rendering through WebAssembly, tested in Chrome, Firefox and WebKit.
 
-The server, the CLI, SSR, forms and native renderers do **not** exist yet. In our
-benchmarks Zindari is currently slower than SolidJS.
+A server core exists, but it does not render pages yet. The CLI, SSR, forms and native renderers do **not** exist yet.
+In our benchmarks Zindari is currently slower than SolidJS.
 
 ## Try it
 

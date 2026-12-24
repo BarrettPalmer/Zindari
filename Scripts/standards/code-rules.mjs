@@ -1,5 +1,6 @@
 // Limits, naming, comments, errors, safety and duplication.
 import { basename } from "node:path";
+import { insidePackage } from "./project.mjs";
 import {
   codeOnly, commentsIn, javaScriptFunctions, lineAt, maximumDepth, swiftFunctions, swiftTypes,
 } from "./source.mjs";
@@ -91,11 +92,11 @@ function checkSafety(project, file, source, code) {
       if (pattern.test(line) && !explained) project.report(file, index + 1, `${name} without a comment that explains why`);
     }
     if (/\.disabled\(|\bwithKnownIssue\b/.test(line)) project.report(file, index + 1, "disabled test");
-    if (/\b(?:print|debugPrint|dump)\(/.test(line) && file.startsWith("Sources/")) {
+    if (/\b(?:print|debugPrint|dump)\(/.test(line) && insidePackage(file).startsWith("Sources/")) {
       project.report(file, index + 1, "framework code must not print");
     }
   });
-  if (!file.startsWith("Sources/")) return;
+  if (!insidePackage(file).startsWith("Sources/")) return;
   for (const match of source.matchAll(/\b(?:fatalError|preconditionFailure)\(\s*("[^"]*)?/g)) {
     if (!match[1]?.startsWith('"Zindari: ')) project.report(file, lineAt(source, match.index), 'trap message must start with "Zindari: "');
   }
@@ -152,7 +153,7 @@ export function checkCode(project) {
     if (!isSwift && !/\.m?js$/.test(file)) continue;
     const code = isSwift ? codeOnly(source) : source;
     checkLimits(project, file, source, code);
-    if (/^(Sources|Examples|Benchmarks)\//.test(file) && !isManifest) duplicates.set(file, code);
+    if (/^(Sources|Examples|Benchmarks)\//.test(insidePackage(file)) && !isManifest) duplicates.set(file, code);
     if (!isSwift || isManifest) continue;
     checkNames(project, file, code);
     checkComments(project, file, source);

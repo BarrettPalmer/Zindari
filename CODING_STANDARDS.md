@@ -25,6 +25,7 @@ types; methods and initializers are functions. Aim for functions of 30 lines, an
 | Folder | Contents |
 |---|---|
 | Sources | Framework modules, one folder each |
+| Adapters | Modules of the adapter layer. Each is a package of its own, so that only its users download what it needs |
 | Runtime | Browser runtime, the only shipped JavaScript |
 | Tests | One folder per module, named after it and ending in `Tests`; `Browser` holds browser tests |
 | Examples | Applications, Swift only |
@@ -44,6 +45,8 @@ types; methods and initializers are functions. Aim for functions of 30 lines, an
 | ZindariSignals | shared | none |
 | ZindariUI | shared | ZindariRouter, ZindariSignals |
 | ZindariWeb | client | ZindariUI, CZindariWebBridge |
+| ZindariServer | server | ZindariRouter |
+| ZindariHummingbird | adapter | ZindariServer, Hummingbird, HTTPTypes, NIOCore |
 | CZindariWebBridge | bridge | none |
 
 A module may import only what its row lists. That includes Foundation and platform frameworks. Layers restrict what a
@@ -155,7 +158,7 @@ a fresh checkout passes without them. Every other document in the table must exi
 |---|---|---|
 | Limits | All for Swift; file and function lines for JavaScript | |
 | Folders | Unknown folders, file and test names, JavaScript in applications | Whether a file is in the right place |
-| Modules | Every import, the layer rules, unlisted modules | Whether a boundary makes sense |
+| Modules | Every import, the layer rules, unlisted modules, adapters outside their folder | Whether a boundary makes sense |
 | Adapters | External imports outside the adapter layer | Whether the protocol hides the service well |
 | Abstractions | Unlisted protocols, repeated responsibilities, repeated public type names, types that only forward | Two abstractions with one purpose but different wording |
 | Naming | Case, vague names, listed abbreviations, the former project name | Whether a name is clear and correct |
@@ -163,7 +166,7 @@ a fresh checkout passes without them. Every other document in the table must exi
 | Errors | Traps, force unwraps, empty `catch`, unexplained `try?` | Whether an error is handled well |
 | Duplication | Identical runs of tokens | Similar code with other names |
 | Dependencies | Undeclared packages, paths outside the repository | Whether a package is justified |
-| Public interface | Every change to it, except code that exists only for WebAssembly | Whether the change is good |
+| Public interface | Every change to it, except in adapters and in code that exists only for WebAssembly | Whether the change is good |
 | Safety | Unexplained unsafe constructs, secrets with a known format | Unsafe pointers, whether an explanation is right, other secrets |
 | Tests | Disabled, focused and skipped tests | Whether tests cover the change |
 | Formatting | All for Swift | JavaScript |

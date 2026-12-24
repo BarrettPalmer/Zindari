@@ -12,6 +12,10 @@ ZindariWeb              encodes render operations for the browser
 Runtime/                 decodes operations, owns the DOM, events and history, reports crashes
 
 ZindariModels           JSON models for client and server; imports nothing
+
+ZindariServer           requests, responses and handlers; imports ZindariRouter
+     ▲
+ZindariHummingbird      runs a server application; a package of its own in Adapters/
 ```
 
 Swift modules depend only on the ones above them. The allow list is the module table in
@@ -43,9 +47,9 @@ Created only when code needs them. The proposed list was evaluated as follows:
 | Proposed | Verdict |
 |---|---|
 | ZindariCore | Not needed; it would have no clear responsibility |
-| ZindariSignals, ZindariRouter, ZindariUI, ZindariWeb, ZindariModels | Exist |
+| ZindariSignals, ZindariRouter, ZindariUI, ZindariWeb, ZindariModels, ZindariServer | Exist |
 | ZindariState | Start inside ZindariSignals; split only if stores need their own dependencies |
-| ZindariServer, ZindariNetworking, ZindariCLI, ZindariBuild | Phase 3–4 |
+| ZindariNetworking, ZindariCLI, ZindariBuild | Phase 3–4 |
 | ZindariMacros | Only when a macro removes real boilerplate; adds swift-syntax |
 | ZindariStorage, ZindariSecurity | Part of ZindariServer until a second consumer exists |
 | ZindariDevTools | After the development server |

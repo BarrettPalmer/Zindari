@@ -1,7 +1,7 @@
 #!/bin/bash
 # The single entry point for all checks. People, Claude Code, Codex and CI run the same commands.
 #   check.sh --static   format, coding standards, isolation, links (seconds)
-#   check.sh            static checks, agent hooks, public API and native tests
+#   check.sh            static checks, agent hooks, public API and native tests, including those of the adapters
 #   check.sh --web      everything above, then web builds, reproducibility and browser tests
 set -euo pipefail
 source "$(dirname "$0")/toolchain.sh"
@@ -24,6 +24,8 @@ Scripts/check-links.sh || status=1
 node Scripts/test-agent-hooks.mjs & hooks=$!
 node Scripts/public-api.mjs & interface=$!
 swift test || status=1
+# After the main tests, because both compile the framework and would compete for the processor.
+for adapter in Adapters/*/; do swift test --package-path "$adapter" || status=1; done
 wait "$hooks" || status=1
 wait "$interface" || status=1
 [ "$status" -eq 0 ] || exit 1

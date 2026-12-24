@@ -11,8 +11,9 @@ Report vulnerabilities privately to the repository owner, never in an issue.
 | Text is written with `textContent` only | Architecture check and browser test |
 | No `eval` or HTML parsing in the runtime | Architecture check |
 | Content security policy in the page template; inline scripts are blocked | Browser tests fail on reported violations |
+| Request identifiers, limited request content, hidden error details, headers that cannot be injected | Server tests |
 | Swift 6 data-race checking | Compiler |
-| No third-party runtime packages | [DEPENDENCIES.md](DEPENDENCIES.md) |
+| No third-party packages in browser applications | [DEPENDENCIES.md](DEPENDENCIES.md) |
 
 The page policy allows `wasm-unsafe-eval`, which is needed to compile WebAssembly. It does not allow
 JavaScript `eval`. A policy in a `<meta>` tag cannot set `frame-ancestors`; deployments must send that header.

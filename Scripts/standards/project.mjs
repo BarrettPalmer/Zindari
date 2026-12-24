@@ -6,6 +6,10 @@ import { join } from "node:path";
 const STANDARDS = "CODING_STANDARDS.md";
 const GENERATED = /(^|\/)(\.build|node_modules|dist|test-results)\//;
 
+// An adapter is a package of its own, `Adapters/<Name>`, with the same layout as the project: Sources and Tests. Returns
+// the path inside its package, so that the same rules apply to both.
+export const insidePackage = (file) => file.replace(/^Adapters\/[^/]+\/(?=(?:Sources|Tests)\/)/, "");
+
 function readTable(markdown, heading) {
   const section = markdown.split(/^## /m).find((part) => part.startsWith(`${heading}\n`));
   const rows = (section ?? "").split("\n").filter((line) => line.startsWith("|")).slice(2)

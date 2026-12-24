@@ -1,4 +1,5 @@
 // Folders, modules, layers, abstractions and documents.
+import { insidePackage } from "./project.mjs";
 import { codeOnly, lineAt, swiftFunctions, swiftTypes } from "./source.mjs";
 
 const STANDARDS = "CODING_STANDARDS.md";
@@ -22,7 +23,7 @@ function checkFolders(project) {
     } else if (!project.rules.folders.includes(folder)) {
       project.report(file, 1, `folder ${folder} is not listed in ${STANDARDS}`);
     }
-    if (/^(Examples|Benchmarks|Sources)\/.*\.(m?js|ts|jsx|tsx)$/.test(file)) project.report(file, 1, "only Runtime, Tests/Browser and Scripts may contain JavaScript");
+    if (/^(Examples|Benchmarks|Sources|Adapters)\/.*\.(m?js|ts|jsx|tsx)$/.test(file)) project.report(file, 1, "only Runtime, Tests/Browser and Scripts may contain JavaScript");
     if (/^Runtime\/.*\.js$/.test(file)) {
       project.read(file).split("\n").forEach((line, index) => {
         if (MARKUP.test(line)) project.report(file, index + 1, "the browser runtime must not interpret strings as markup or code");
@@ -53,8 +54,12 @@ function checkImports(project) {
   const { modules } = project.rules;
   const isServerSide = (name) => ["server", "adapter"].includes(modules.get(name)?.layer);
   for (const file of project.files.filter((name) => name.endsWith(".swift"))) {
-    const [folder, module] = file.split("/");
+    const [folder, module] = insidePackage(file).split("/");
     const imports = importsIn(codeOnly(project.read(file)));
+    const isAdapter = file.startsWith("Adapters/");
+    if (folder === "Sources" && modules.has(module) && isAdapter !== (modules.get(module).layer === "adapter")) {
+      project.report(file, 1, `${module} belongs in ${isAdapter ? "Sources" : "Adapters"}`);
+    }
     if (folder === "Sources" && !modules.has(module)) {
       project.report(file, 1, `module ${module} is not listed in ${STANDARDS}`);
     } else if (folder === "Sources") {
@@ -86,8 +91,8 @@ function checkAbstractions(project) {
   }
   const owners = new Map();
   const declared = new Set();
-  for (const file of project.files.filter((name) => /^Sources\/.*\.swift$/.test(name))) {
-    const module = file.split("/")[1];
+  for (const file of project.files.filter((name) => /^Sources\/.*\.swift$/.test(insidePackage(name)))) {
+    const module = insidePackage(file).split("/")[1];
     for (const type of swiftTypes(codeOnly(project.read(file)))) {
       const report = (message) => project.report(file, type.line, message);
       if (type.kind === "protocol") {

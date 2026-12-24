@@ -1,6 +1,28 @@
 # Server architecture
 
-**Nothing is implemented.** This is the plan for Phase 3.
+The server core and the Hummingbird adapter exist. Rendering pages, typed endpoints, sessions and databases do not.
+
+## What exists
+
+```swift
+let application = ServerApplication([
+    Handler(.get, Route("/orders/{id}", Int64.self)) { request, id in Response(text: "Order \(id)") },
+]) { error, request in
+    log("\(request.id) \(error)")
+}
+try await application.serve(port: 8080)
+```
+
+- `ServerApplication` in `ZindariServer` answers requests without knowing the server. Tests call `respond(to:)` directly.
+- `serve(host:port:)` comes from `ZindariHummingbird`, a package of its own in `Adapters`.
+- A thrown `RequestError` reaches the client. Every other error is passed to `onError`, and the client sees only status
+  500 and the request's identifier.
+- Request content is read with a limit. Response content can be streamed.
+- Unknown addresses give 404, other methods 405 with `Allow`, and HEAD works for every GET handler.
+- On SIGTERM, the server finishes requests in progress and stops. Silent connections close after 60 seconds.
+
+**Not there yet:** a limit for the total time of a request, which a client that sends very slowly could abuse, a limit on
+the number of connections, HTTPS, compression, and middleware. Put a proxy in front.
 
 ## Intended shape
 

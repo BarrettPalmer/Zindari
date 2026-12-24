@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "ZindariModels", targets: ["ZindariModels"]),
         .library(name: "ZindariRouter", targets: ["ZindariRouter"]),
+        .library(name: "ZindariServer", targets: ["ZindariServer"]),
         .library(name: "ZindariSignals", targets: ["ZindariSignals"]),
         .library(name: "ZindariUI", targets: ["ZindariUI"]),
         .library(name: "ZindariWeb", targets: ["ZindariWeb"]),
@@ -14,6 +15,7 @@ let package = Package(
     targets: [
         .target(name: "ZindariModels"),
         .target(name: "ZindariRouter"),
+        .target(name: "ZindariServer", dependencies: ["ZindariRouter"]),
         .target(name: "ZindariSignals"),
         .target(name: "ZindariUI", dependencies: ["ZindariRouter", "ZindariSignals"]),
         .target(name: "CZindariWebBridge"),
@@ -26,6 +28,7 @@ let package = Package(
         ),
         .testTarget(name: "ZindariModelsTests", dependencies: ["ZindariModels"]),
         .testTarget(name: "ZindariRouterTests", dependencies: ["ZindariRouter"]),
+        .testTarget(name: "ZindariServerTests", dependencies: ["ZindariServer"]),
         .testTarget(name: "ZindariSignalsTests", dependencies: ["ZindariSignals"]),
         .testTarget(name: "ZindariUITests", dependencies: ["ZindariUI"]),
         .testTarget(name: "ZindariWebTests", dependencies: ["ZindariWeb"]),

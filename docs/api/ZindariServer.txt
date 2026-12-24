@@ -1,0 +1,72 @@
+Handler  |  struct Handler
+Handler.init(_:_:respond:)  |  init(_ method: Method, _ route: Route<Void>, respond: @escaping @Sendable (Request) async throws -> Response)
+Handler.init(_:_:respond:)  |  init<Values>(_ method: Method, _ route: Route<Values>, respond: @escaping @Sendable (Request, Values) async throws -> Response) where Values : Sendable
+HeaderField  |  struct HeaderField
+HeaderField.name  |  let name: String
+HeaderField.value  |  let value: String
+Headers  |  struct Headers
+Headers.add(_:for:)  |  mutating func add(_ value: String, for name: String)
+Headers.fields  |  var fields: [HeaderField] { get }
+Headers.init()  |  init()
+Headers.subscript(_:)  |  subscript(name: String) -> String? { get set }
+Method  |  enum Method
+Method.delete  |  case delete
+Method.get  |  case get
+Method.head  |  case head
+Method.init(rawValue:)  |  init?(rawValue: String)
+Method.options  |  case options
+Method.patch  |  case patch
+Method.post  |  case post
+Method.put  |  case put
+Request  |  struct Request
+Request.address  |  let address: Address?
+Request.body  |  let body: RequestBody
+Request.headers  |  var headers: Headers
+Request.id  |  let id: String
+Request.init(_:_:headers:body:)  |  init(_ method: Method, _ target: String, headers: Headers = Headers(), body: RequestBody = RequestBody([]))
+Request.method  |  let method: Method
+Request.target  |  let target: String
+RequestBody  |  struct RequestBody
+RequestBody.AsyncIterator  |  struct AsyncIterator
+RequestBody.AsyncIterator.next()  |  mutating func next() async throws -> [UInt8]?
+RequestBody.collect(upTo:)  |  func collect(upTo limit: Int) async throws -> [UInt8]
+RequestBody.init(_:)  |  init(_ bytes: [UInt8])
+RequestBody.init(_:)  |  init<Parts>(_ parts: Parts) where Parts : Sendable, Parts : AsyncSequence, Parts.AsyncIterator : SendableMetatype, Parts.Element == [UInt8]
+RequestBody.makeAsyncIterator()  |  func makeAsyncIterator() -> AsyncIterator
+RequestError  |  struct RequestError
+RequestError.init(_:_:)  |  init(_ status: Status, _ message: String)
+RequestError.message  |  let message: String
+RequestError.status  |  let status: Status
+Response  |  struct Response
+Response.body  |  var body: ResponseBody
+Response.headers  |  var headers: Headers
+Response.init(status:headers:body:)  |  init(status: Status = .ok, headers: Headers = Headers(), body: ResponseBody = ResponseBody([]))
+Response.init(status:text:)  |  init(status: Status = .ok, text: String)
+Response.status  |  var status: Status
+ResponseBody  |  struct ResponseBody
+ResponseBody.Send  |  typealias Send = ([UInt8]) async throws -> Void
+ResponseBody.init(_:)  |  init(_ bytes: [UInt8])
+ResponseBody.init(streaming:)  |  init(streaming produce: @escaping @Sendable (Send) async throws -> Void)
+ResponseBody.length  |  let length: Int?
+ResponseBody.write(to:)  |  func write(to send: Send) async throws
+ServerApplication  |  struct ServerApplication
+ServerApplication.init(_:onError:)  |  init(_ handlers: [Handler], onError: @escaping @Sendable (any Error, Request) -> Void)
+ServerApplication.respond(to:)  |  func respond(to request: Request) async -> Response
+Status  |  enum Status
+Status.badRequest  |  case badRequest
+Status.conflict  |  case conflict
+Status.contentTooLarge  |  case contentTooLarge
+Status.created  |  case created
+Status.forbidden  |  case forbidden
+Status.init(rawValue:)  |  init?(rawValue: Int)
+Status.internalServerError  |  case internalServerError
+Status.methodNotAllowed  |  case methodNotAllowed
+Status.noContent  |  case noContent
+Status.notFound  |  case notFound
+Status.notModified  |  case notModified
+Status.ok  |  case ok
+Status.seeOther  |  case seeOther
+Status.serviceUnavailable  |  case serviceUnavailable
+Status.tooManyRequests  |  case tooManyRequests
+Status.unauthorized  |  case unauthorized
+Status.unprocessableContent  |  case unprocessableContent
