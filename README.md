@@ -32,9 +32,10 @@ struct Main {
 - A small component model: `Text`, `Heading`, `Button`, `TextField`, `VStack`, `HStack`, `Show`, `ForEach`.
 - JSON models without Foundation, for browsers and servers.
 - Crash detection in the browser.
-- Browser rendering through WebAssembly, tested in Chrome and WebKit.
+- Browser rendering through WebAssembly, tested in Chrome, Firefox and WebKit.
 
-Routing, the server, the CLI, SSR, forms and native renderers do **not** exist yet. 
+Routing, the server, the CLI, SSR, forms and native renderers do **not** exist yet. In our
+benchmarks Zindari is currently slower than SolidJS.
 
 ## Try it
 
@@ -55,3 +56,7 @@ node Tests/Browser/server.js
 [Server](SERVER_ARCHITECTURE.md) · [Research](RESEARCH.md) · [Benchmarks](BENCHMARKS.md) ·
 [Security](SECURITY.md) · [Coding standards](CODING_STANDARDS.md) · [Dependencies](DEPENDENCIES.md) ·
 [Licenses](LICENSES.md) · [Decisions](docs/decisions/README.md)
+
+## License
+
+No license has been chosen. See [LICENSES.md](LICENSES.md).
