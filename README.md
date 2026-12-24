@@ -1,10 +1,12 @@
-# Vayro
+# Zindari
 
-A full-stack Swift application framework with the conventions of Nuxt and fine-grained reactivity in the
-spirit of SolidJS. **Status: proof of concept. Not ready for applications.**
+A Swift framework for building web applications, with native platforms and a server as later goals. It aims for
+conventions like Nuxt's and fine-grained updates like SolidJS's, written in Swift with a syntax close to SwiftUI.
+
+**Status: early prototype. It is not ready for applications, and the source code is not in this repository yet.**
 
 ```swift
-import VayroWeb
+import ZindariWeb
 
 struct Counter: Component {
     func body(in scope: Scope) -> Element {
@@ -24,32 +26,24 @@ struct Main {
 }
 ```
 
-`body` runs once. Afterwards only the closures that read a changed value run again.
+`body` runs once. Afterwards only the closures that read a changed value run again. The application is compiled to
+WebAssembly, and its author writes no JavaScript.
 
-## What works today
+## What the prototype does
 
-- A platform-independent reactive engine: signals, computed values, effects, batching, cleanup.
-- A small component model: `Text`, `Heading`, `Button`, `VStack`, `HStack`.
-- Browser rendering through WebAssembly, tested in Chrome and WebKit.
+- Signals, computed values, effects, batching and cleanup, independent of any platform.
+- `Text`, `Heading`, `Button`, `TextField`, `VStack` and `HStack`.
+- Conditional content with `Show`, and keyed lists with `ForEach`.
+- JSON models that work without Foundation.
+- Crash detection in the browser.
 
-Routing, the server, the CLI, SSR, forms, conditional and keyed lists, and native renderers do **not**
-exist yet. See [FEATURE_MATRIX.md](FEATURE_MATRIX.md) and [ROADMAP.md](ROADMAP.md).
+Browser behaviour is tested in Chrome and WebKit.
 
-## Try it
+## What it does not do yet
 
-Set up the toolchain with [CONTRIBUTING.md](CONTRIBUTING.md), then:
+Routing, a server, server-side rendering, authentication, forms beyond text fields, a command line tool and native
+renderers do not exist yet. In our benchmarks Zindari is currently slower than SolidJS.
 
-```sh
-Scripts/check.sh                                # format, architecture, native tests
-Scripts/build-web.sh Examples/Tasks Tasks       # writes Examples/Tasks/dist/Tasks-embedded
-node Tests/Browser/server.js
-# open http://127.0.0.1:4173/Examples/Tasks/dist/Tasks-embedded/index.html
-```
+## License
 
-## Documentation
-
-[Vision](VISION.md) · [Architecture](ARCHITECTURE.md) · [Public API](PUBLIC_API.md) ·
-[Reactivity](REACTIVITY.md) · [Rendering](RENDERING.md) · [Build system](BUILD_SYSTEM.md) ·
-[Server](SERVER_ARCHITECTURE.md) · [Research](RESEARCH.md) · [Benchmarks](BENCHMARKS.md) ·
-[Security](SECURITY.md) · [Coding standards](CODING_STANDARDS.md) · [Dependencies](DEPENDENCIES.md) ·
-[Licenses](LICENSES.md) · [Decisions](docs/decisions/README.md)
+No license has been chosen.
