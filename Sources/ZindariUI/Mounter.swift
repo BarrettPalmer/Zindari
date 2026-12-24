@@ -45,24 +45,27 @@ public final class Mounter<Host: RenderHost> {
     /// Shows the page at another address. Returns false if the application was mounted without one.
     public func navigate(to destination: Address?) -> Bool {
         guard let address else { return false }
-        scope.runtime.batch { address.value = destination }
-        host.commit()
+        update { address.value = destination }
         return true
+    }
+
+    /// Applies changes that come from outside the interface, such as a response from a server.
+    public func update(_ change: () -> Void) {
+        scope.runtime.batch(change)
+        host.commit()
     }
 
     /// Runs the action registered for an event. Events for unknown nodes are ignored, because a removed
     /// node can still have an event in flight.
     public func dispatch(_ event: EventKind, to node: NodeID) {
         guard event == .press, let action = handlers.press[node] else { return }
-        scope.runtime.batch(action)
-        host.commit()
+        update(action)
     }
 
     /// Delivers the text that a user entered into a text field.
     public func dispatchInput(_ text: String, to node: NodeID) {
         guard let action = handlers.input[node] else { return }
-        scope.runtime.batch { action(text) }
-        host.commit()
+        update { action(text) }
     }
 
     public func unmount() {

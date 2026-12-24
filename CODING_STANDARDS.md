@@ -41,12 +41,13 @@ types; methods and initializers are functions. Aim for functions of 30 lines, an
 | Module | Layer | May import |
 |---|---|---|
 | ZindariModels | shared | none |
-| ZindariRouter | shared | none |
+| ZindariRouter | shared | ZindariModels |
 | ZindariSignals | shared | none |
 | ZindariUI | shared | ZindariRouter, ZindariSignals |
-| ZindariWeb | client | ZindariUI, CZindariWebBridge |
-| ZindariServer | server | ZindariRouter |
-| ZindariHummingbird | adapter | ZindariServer, Hummingbird, HTTPTypes, NIOCore |
+| ZindariNetworking | shared | ZindariModels, ZindariRouter, ZindariSignals |
+| ZindariWeb | client | ZindariUI, ZindariNetworking, CZindariWebBridge |
+| ZindariServer | server | ZindariModels, ZindariRouter |
+| ZindariHummingbird | adapter | ZindariServer, Foundation, Hummingbird, HTTPTypes, NIOCore |
 | CZindariWebBridge | bridge | none |
 
 A module may import only what its row lists. That includes Foundation and platform frameworks. Layers restrict what a

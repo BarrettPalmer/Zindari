@@ -1,0 +1,141 @@
+Address  |  struct Address
+Address.init(parsing:)  |  init?(parsing path: String)
+Address.init(segments:)  |  init(segments: [String])
+Address.path  |  var path: String { get }
+Address.segments  |  let segments: [String]
+Computed  |  final class Computed<Value>
+Computed.peek()  |  func peek() -> Value
+Computed.value  |  var value: Value { get }
+Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+Endpoint.hasInput  |  let hasInput: Bool
+Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
+Endpoint.init(_:_:response:)  |  init(_ method: Method, _ route: Route<Values>, response: Output.Type)
+Endpoint.method  |  let method: Method
+Endpoint.route  |  let route: Route<Values>
+EndpointClient  |  struct EndpointClient
+EndpointClient.Deliver  |  typealias Deliver = (IncomingResponse?) -> Void
+EndpointClient.init(send:)  |  init(send: @escaping (OutgoingRequest, @escaping Deliver) -> () -> Void)
+EndpointClient.request(_:in:)  |  func request<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, in scope: Scope) -> EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+EndpointRequest  |  final class EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+EndpointRequest.send()  |  func send()
+EndpointRequest.send(_:)  |  func send(_ input: Input)
+EndpointRequest.send(_:)  |  func send(_ values: Values)
+EndpointRequest.send(_:_:)  |  func send(_ values: Values, _ input: Input)
+EndpointRequest.state  |  var state: RequestState<Output> { get }
+IncomingResponse  |  struct IncomingResponse
+IncomingResponse.content  |  let content: [UInt8]
+IncomingResponse.init(status:content:)  |  init(status: Int, content: [UInt8])
+IncomingResponse.status  |  let status: Int
+JSONError  |  enum JSONError
+JSONError.invalidSyntax(offset:)  |  case invalidSyntax(offset: Int)
+JSONError.missingField(_:)  |  case missingField(String)
+JSONError.tooDeep(limit:)  |  case tooDeep(limit: Int)
+JSONError.wrongType(field:)  |  case wrongType(field: String)
+JSONObject  |  struct JSONObject
+JSONObject.Field  |  struct Field
+JSONObject.Field.name  |  let name: String
+JSONObject.Field.value  |  let value: JSONValue
+JSONObject.fields  |  var fields: [JSONObject.Field] { get }
+JSONObject.init()  |  init()
+JSONObject.read(_:)  |  func read<Value>(_ name: String) throws(JSONError) -> Value where Value : Model
+JSONObject.read(_:)  |  func read<Value>(_ name: String) throws(JSONError) -> Value? where Value : Model
+JSONObject.set(_:for:)  |  mutating func set(_ value: JSONValue, for name: String)
+JSONObject.value(for:)  |  func value(for name: String) -> JSONValue?
+JSONObject.write(_:as:)  |  mutating func write<Value>(_ value: Value, as name: String) where Value : Model
+JSONObject.write(_:as:)  |  mutating func write<Value>(_ value: Value?, as name: String) where Value : Model
+JSONValue  |  enum JSONValue
+JSONValue.array(_:)  |  case array([JSONValue])
+JSONValue.bool(_:)  |  case bool(Bool)
+JSONValue.bytes  |  var bytes: [UInt8] { get }
+JSONValue.double(_:)  |  case double(Double)
+JSONValue.init(parsing:)  |  init(parsing bytes: [UInt8]) throws(JSONError)
+JSONValue.init(parsing:)  |  init(parsing text: String) throws(JSONError)
+JSONValue.integer(_:)  |  case integer(Int64)
+JSONValue.null  |  case null
+JSONValue.object(_:)  |  case object(JSONObject)
+JSONValue.string(_:)  |  case string(String)
+Method  |  enum Method
+Method.delete  |  case delete
+Method.get  |  case get
+Method.head  |  case head
+Method.init(rawValue:)  |  init?(rawValue: String)
+Method.options  |  case options
+Method.patch  |  case patch
+Method.post  |  case post
+Method.put  |  case put
+Model  |  protocol Model
+Model.init(json:)  |  init(json: JSONValue) throws(JSONError)
+Model.json  |  var json: JSONValue { get }
+ModelObject  |  protocol ModelObject : Model
+ModelObject.init(from:)  |  init(from object: JSONObject) throws(JSONError)
+ModelObject.init(json:)  |  init(json: JSONValue) throws(JSONError)
+ModelObject.json  |  var json: JSONValue { get }
+ModelObject.write(to:)  |  func write(to object: inout JSONObject)
+Nothing  |  struct Nothing
+Nothing.init()  |  init()
+Nothing.init(json:)  |  init(json: JSONValue) throws(JSONError)
+Nothing.json  |  var json: JSONValue { get }
+OutgoingRequest  |  struct OutgoingRequest
+OutgoingRequest.content  |  let content: [UInt8]?
+OutgoingRequest.method  |  let method: Method
+OutgoingRequest.path  |  let path: String
+ReactiveError  |  enum ReactiveError
+ReactiveError.runawayEffects(limit:)  |  case runawayEffects(limit: Int)
+ReactiveMetrics  |  struct ReactiveMetrics
+ReactiveMetrics.computedEvaluations  |  var computedEvaluations: Int
+ReactiveMetrics.effectExecutions  |  var effectExecutions: Int
+ReactiveMetrics.init()  |  init()
+ReactiveMetrics.signalReads  |  var signalReads: Int
+ReactiveMetrics.signalWrites  |  var signalWrites: Int
+ReactiveRuntime  |  final class ReactiveRuntime
+ReactiveRuntime.batch(_:)  |  func batch<Result>(_ body: () throws -> Result) rethrows -> Result
+ReactiveRuntime.fail(_:)  |  func fail(_ message: String) -> Never
+ReactiveRuntime.init()  |  init()
+ReactiveRuntime.metrics  |  var metrics: ReactiveMetrics { get }
+ReactiveRuntime.onFailure  |  var onFailure: ((String) -> Void)?
+ReactiveRuntime.resetMetrics()  |  func resetMetrics()
+ReactiveRuntime.untracked(_:)  |  func untracked<Result>(_ body: () throws -> Result) rethrows -> Result
+RequestFailure  |  enum RequestFailure
+RequestFailure.refused(status:message:)  |  case refused(status: Int, message: String)
+RequestFailure.unreachable  |  case unreachable
+RequestFailure.unreadable  |  case unreadable
+RequestState  |  enum RequestState<Output>
+RequestState.failed(_:)  |  case failed(RequestFailure)
+RequestState.failure  |  var failure: RequestFailure? { get }
+RequestState.idle  |  case idle
+RequestState.isLoading  |  var isLoading: Bool { get }
+RequestState.loaded(_:)  |  case loaded(Output)
+RequestState.loading(previous:)  |  case loading(previous: Output?)
+RequestState.value  |  var value: Output? { get }
+Route  |  struct Route<Values>
+Route.address()  |  func address() -> Address
+Route.address(_:)  |  func address(_ value: Values) -> Address
+Route.address(_:_:)  |  func address<First, Second>(_ first: First, _ second: Second) -> Address where Values == (First, Second)
+Route.address(_:_:_:)  |  func address<First, Second, Third>(_ first: First, _ second: Second, _ third: Third) -> Address where Values == (First, Second, Third)
+Route.init(_:)  |  init(_ pattern: String)
+Route.init(_:_:)  |  init(_ pattern: String, _ type: Values.Type)
+Route.init(_:_:_:)  |  init<First, Second>(_ pattern: String, _ first: First.Type, _ second: Second.Type) where Values == (First, Second), First : RouteParameter, Second : RouteParameter
+Route.init(_:_:_:_:)  |  init<First, Second, Third>(_ pattern: String, _ first: First.Type, _ second: Second.Type, _ third: Third.Type) where Values == (First, Second, Third), First : RouteParameter, Second : RouteParameter, Third : RouteParameter
+Route.path(for:)  |  func path(for values: Values) -> String
+Route.pattern  |  let pattern: String
+Route.values(in:)  |  func values(in address: Address) -> Values?
+RouteParameter  |  protocol RouteParameter : Sendable
+RouteParameter.init(routeText:)  |  init?(routeText: String)
+RouteParameter.routeText  |  var routeText: String { get }
+Scope  |  final class Scope
+Scope.computed(_:)  |  func computed<Value>(_ compute: @escaping () -> Value) -> Computed<Value> where Value : Equatable
+Scope.computed(isEqual:_:)  |  func computed<Value>(isEqual: @escaping (Value, Value) -> Bool, _ compute: @escaping () -> Value) -> Computed<Value>
+Scope.dispose()  |  func dispose()
+Scope.effect(_:)  |  func effect(_ body: @escaping () throws -> Void)
+Scope.init(runtime:)  |  init(runtime: ReactiveRuntime = ReactiveRuntime())
+Scope.isDisposed  |  var isDisposed: Bool { get }
+Scope.makeChild()  |  func makeChild() -> Scope
+Scope.onCleanup(_:)  |  func onCleanup(_ cleanup: @escaping () -> Void)
+Scope.onError(_:)  |  func onError(_ handler: @escaping (any Error) -> Void)
+Scope.runtime  |  let runtime: ReactiveRuntime
+Scope.scopedEffect(_:)  |  func scopedEffect(_ body: @escaping (Scope) throws -> Void)
+Scope.signal(_:)  |  func signal<Value>(_ value: Value) -> Signal<Value> where Value : Equatable
+Scope.signal(_:isEqual:)  |  func signal<Value>(_ value: Value, isEqual: @escaping (Value, Value) -> Bool) -> Signal<Value>
+Signal  |  final class Signal<Value>
+Signal.peek()  |  func peek() -> Value
+Signal.value  |  var value: Value { get set }

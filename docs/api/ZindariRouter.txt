@@ -3,6 +3,61 @@ Address.init(parsing:)  |  init?(parsing path: String)
 Address.init(segments:)  |  init(segments: [String])
 Address.path  |  var path: String { get }
 Address.segments  |  let segments: [String]
+Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+Endpoint.hasInput  |  let hasInput: Bool
+Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
+Endpoint.init(_:_:response:)  |  init(_ method: Method, _ route: Route<Values>, response: Output.Type)
+Endpoint.method  |  let method: Method
+Endpoint.route  |  let route: Route<Values>
+JSONError  |  enum JSONError
+JSONError.invalidSyntax(offset:)  |  case invalidSyntax(offset: Int)
+JSONError.missingField(_:)  |  case missingField(String)
+JSONError.tooDeep(limit:)  |  case tooDeep(limit: Int)
+JSONError.wrongType(field:)  |  case wrongType(field: String)
+JSONObject  |  struct JSONObject
+JSONObject.Field  |  struct Field
+JSONObject.Field.name  |  let name: String
+JSONObject.Field.value  |  let value: JSONValue
+JSONObject.fields  |  var fields: [JSONObject.Field] { get }
+JSONObject.init()  |  init()
+JSONObject.read(_:)  |  func read<Value>(_ name: String) throws(JSONError) -> Value where Value : Model
+JSONObject.read(_:)  |  func read<Value>(_ name: String) throws(JSONError) -> Value? where Value : Model
+JSONObject.set(_:for:)  |  mutating func set(_ value: JSONValue, for name: String)
+JSONObject.value(for:)  |  func value(for name: String) -> JSONValue?
+JSONObject.write(_:as:)  |  mutating func write<Value>(_ value: Value, as name: String) where Value : Model
+JSONObject.write(_:as:)  |  mutating func write<Value>(_ value: Value?, as name: String) where Value : Model
+JSONValue  |  enum JSONValue
+JSONValue.array(_:)  |  case array([JSONValue])
+JSONValue.bool(_:)  |  case bool(Bool)
+JSONValue.bytes  |  var bytes: [UInt8] { get }
+JSONValue.double(_:)  |  case double(Double)
+JSONValue.init(parsing:)  |  init(parsing bytes: [UInt8]) throws(JSONError)
+JSONValue.init(parsing:)  |  init(parsing text: String) throws(JSONError)
+JSONValue.integer(_:)  |  case integer(Int64)
+JSONValue.null  |  case null
+JSONValue.object(_:)  |  case object(JSONObject)
+JSONValue.string(_:)  |  case string(String)
+Method  |  enum Method
+Method.delete  |  case delete
+Method.get  |  case get
+Method.head  |  case head
+Method.init(rawValue:)  |  init?(rawValue: String)
+Method.options  |  case options
+Method.patch  |  case patch
+Method.post  |  case post
+Method.put  |  case put
+Model  |  protocol Model
+Model.init(json:)  |  init(json: JSONValue) throws(JSONError)
+Model.json  |  var json: JSONValue { get }
+ModelObject  |  protocol ModelObject : Model
+ModelObject.init(from:)  |  init(from object: JSONObject) throws(JSONError)
+ModelObject.init(json:)  |  init(json: JSONValue) throws(JSONError)
+ModelObject.json  |  var json: JSONValue { get }
+ModelObject.write(to:)  |  func write(to object: inout JSONObject)
+Nothing  |  struct Nothing
+Nothing.init()  |  init()
+Nothing.init(json:)  |  init(json: JSONValue) throws(JSONError)
+Nothing.json  |  var json: JSONValue { get }
 Route  |  struct Route<Values>
 Route.address()  |  func address() -> Address
 Route.address(_:)  |  func address(_ value: Values) -> Address
@@ -12,6 +67,7 @@ Route.init(_:)  |  init(_ pattern: String)
 Route.init(_:_:)  |  init(_ pattern: String, _ type: Values.Type)
 Route.init(_:_:_:)  |  init<First, Second>(_ pattern: String, _ first: First.Type, _ second: Second.Type) where Values == (First, Second), First : RouteParameter, Second : RouteParameter
 Route.init(_:_:_:_:)  |  init<First, Second, Third>(_ pattern: String, _ first: First.Type, _ second: Second.Type, _ third: Third.Type) where Values == (First, Second, Third), First : RouteParameter, Second : RouteParameter, Third : RouteParameter
+Route.path(for:)  |  func path(for values: Values) -> String
 Route.pattern  |  let pattern: String
 Route.values(in:)  |  func values(in address: Address) -> Values?
 RouteParameter  |  protocol RouteParameter : Sendable

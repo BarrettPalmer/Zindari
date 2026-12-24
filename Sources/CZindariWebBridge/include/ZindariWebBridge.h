@@ -13,5 +13,16 @@ void zindari_host_commit(const uint8_t *_Nonnull bytes, uint32_t count);
 __attribute__((import_module("zindari"), import_name("report")))
 void zindari_host_report(const uint8_t *_Nonnull message, uint32_t count);
 
+/// Implemented by the JavaScript runtime. Sends a request; the response arrives in zindari_respond. `head` is a method and a
+/// path. Both texts are only borrowed.
+__attribute__((import_module("zindari"), import_name("request")))
+void zindari_host_request(
+    uint32_t request, const uint8_t *_Nullable head, uint32_t head_count, const uint8_t *_Nullable content,
+    uint32_t content_count);
+
+/// Implemented by the JavaScript runtime. No response arrives after this call.
+__attribute__((import_module("zindari"), import_name("cancel")))
+void zindari_host_cancel(uint32_t request);
+
 #endif
 #endif

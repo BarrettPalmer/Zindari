@@ -8,6 +8,7 @@
 void zindari_swift_dispatch(uint32_t node, uint8_t event);
 void zindari_swift_input(uint32_t node, const uint8_t *bytes, uint32_t count);
 uint32_t zindari_swift_navigate(const uint8_t *bytes, uint32_t count);
+void zindari_swift_respond(uint32_t request, uint32_t status, const uint8_t *bytes, uint32_t count);
 
 // `export_name` keeps the export in source, so applications need no linker flags for it.
 __attribute__((export_name("zindari_dispatch")))
@@ -32,6 +33,12 @@ uint32_t zindari_navigate(uint8_t *bytes, uint32_t count) {
     uint32_t handled = zindari_swift_navigate(bytes, count);
     free(bytes);
     return handled;
+}
+
+__attribute__((export_name("zindari_respond")))
+void zindari_respond(uint32_t request, uint32_t status, uint8_t *bytes, uint32_t count) {
+    zindari_swift_respond(request, status, bytes, count);
+    free(bytes);
 }
 
 #endif

@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
         .library(name: "ZindariModels", targets: ["ZindariModels"]),
+        .library(name: "ZindariNetworking", targets: ["ZindariNetworking"]),
         .library(name: "ZindariRouter", targets: ["ZindariRouter"]),
         .library(name: "ZindariServer", targets: ["ZindariServer"]),
         .library(name: "ZindariSignals", targets: ["ZindariSignals"]),
@@ -14,19 +15,23 @@ let package = Package(
     ],
     targets: [
         .target(name: "ZindariModels"),
-        .target(name: "ZindariRouter"),
-        .target(name: "ZindariServer", dependencies: ["ZindariRouter"]),
+        .target(
+            name: "ZindariNetworking", dependencies: ["ZindariModels", "ZindariRouter", "ZindariSignals"]),
+        .target(name: "ZindariRouter", dependencies: ["ZindariModels"]),
+        .target(name: "ZindariServer", dependencies: ["ZindariModels", "ZindariRouter"]),
         .target(name: "ZindariSignals"),
         .target(name: "ZindariUI", dependencies: ["ZindariRouter", "ZindariSignals"]),
         .target(name: "CZindariWebBridge"),
         .target(
             name: "ZindariWeb",
             dependencies: [
+                "ZindariNetworking",
                 "ZindariUI",
                 .target(name: "CZindariWebBridge", condition: .when(platforms: [.wasi])),
             ]
         ),
         .testTarget(name: "ZindariModelsTests", dependencies: ["ZindariModels"]),
+        .testTarget(name: "ZindariNetworkingTests", dependencies: ["ZindariNetworking"]),
         .testTarget(name: "ZindariRouterTests", dependencies: ["ZindariRouter"]),
         .testTarget(name: "ZindariServerTests", dependencies: ["ZindariServer"]),
         .testTarget(name: "ZindariSignalsTests", dependencies: ["ZindariSignals"]),

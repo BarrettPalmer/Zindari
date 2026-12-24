@@ -2,11 +2,15 @@
 import { CrashReporter } from "./crash-reporter.js";
 import { DOMHost, EventKind } from "./dom-host.js";
 import { connectNavigation } from "./navigation.js";
+import { Requests } from "./requests.js";
 import { makeWASI } from "./wasi.js";
 
 // The function that receives the address frees the memory.
 function copyText(exports, text) {
-  const bytes = new TextEncoder().encode(text);
+  return copyBytes(exports, new TextEncoder().encode(text));
+}
+
+function copyBytes(exports, bytes) {
   const address = exports.zindari_allocate(bytes.length);
   if (address === 0) throw new Error("out of memory");
   new Uint8Array(exports.memory.buffer, address, bytes.length).set(bytes);
@@ -22,11 +26,18 @@ async function load(url, root, reporter) {
     press: (id) => reporter.guard("while handling a press", () => exports.zindari_dispatch(id, EventKind.press)),
     input: (id, text) => reporter.guard("while handling input", () => exports.zindari_input(id, ...copyText(exports, text))),
   });
-  const textAt = (address, length) => new TextDecoder().decode(new Uint8Array(exports.memory.buffer, address, length));
+  const requests = new Requests((id, status, bytes) => reporter.guard("while handling a response", () =>
+    exports.zindari_respond(id, status, ...copyBytes(exports, bytes))));
+  const bytesAt = (address, length) => new Uint8Array(exports.memory.buffer, address, length);
+  const textAt = (address, length) => new TextDecoder().decode(bytesAt(address, length));
   const instance = await WebAssembly.instantiate(module, {
     zindari: {
       commit: (address, length) => host.apply(exports.memory.buffer, address, length),
       report: (address, length) => reporter.note(textAt(address, length)),
+      request: (id, head, headLength, content, contentLength) => {
+        requests.start(id, textAt(head, headLength), bytesAt(content, contentLength).slice());
+      },
+      cancel: (id) => requests.cancel(id),
     },
     wasi_snapshot_preview1: makeWASI(module, () => exports.memory, (text) => reporter.noteOutput(text)),
   });

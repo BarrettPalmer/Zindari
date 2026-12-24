@@ -48,6 +48,32 @@ struct Shop: Component {
 WebApplication.run { Shop(address: $0) }
 ```
 
+## Endpoints
+
+| API | Module | Behaviour |
+|---|---|---|
+| `Endpoint(_:_:request:response:)`, `Method`, `Nothing` | ZindariRouter | One operation of a server, described once for both sides |
+| `Handler(_:limit:respond:)`, `EndpointCall` | ZindariServer | Answers an endpoint. Content that does not fit is refused first |
+| `EndpointClient`, `client.request(_:in:)` | ZindariNetworking | Prepares requests; the scope cancels them |
+| `request.send(…)`, `request.state` | ZindariNetworking | A newer GET replaces an older one. Other requests are never sent twice at once |
+| `RequestState`, `RequestFailure` | ZindariNetworking | Idle, loading, loaded or failed, as a reactive value |
+| `EndpointClient.browser` | ZindariWeb | Sends requests to the page's own website |
+| `OutgoingRequest`, `IncomingResponse` | ZindariNetworking | For platforms and tests that provide `send` |
+
+```swift
+let createOrder = Endpoint(.post, Route("/api/orders"), request: NewOrder.self, response: Order.self)
+
+// Server
+Handler(createOrder) { call in try await store.add(call.input) }
+
+// Component
+let creation = client.request(createOrder, in: scope)
+Button("Add order") { creation.send(NewOrder(title: title.value)) }
+Show(when: { creation.state.isLoading }) { Text("Saving") }
+```
+
+`Examples/Orders` is a complete application.
+
 ## ZindariUI
 
 | API | Behaviour |
@@ -62,26 +88,28 @@ WebApplication.run { Shop(address: $0) }
 | `KeyedElement`, `Element.dynamic` | The primitive behind both |
 | `ElementBuilder` | Supports nested components and `for`. Rejects `if` and `switch` at compile time |
 | `Element`, `TextContent`, `TextRole`, `StackAxis`, `HeadingLevel` | Interface description for renderers |
+| `mounter.update(_:)` | Applies changes that come from outside the interface |
 | `RenderHost`, `Mounter`, `NodeID`, `NodeKind`, `EventKind` | For renderer authors. `append` was replaced by `insert(_:into:before:)`, and `setAddress(_:of:)` was added |
 
 ## ZindariWeb
 
 `WebApplication.run(_:)` mounts a component in the page. With a closure, it also passes the current address, and links
 show their page without loading a document. It is available only when compiling for WebAssembly.
-`dispatchFromBrowser`, `inputFromBrowser` and `navigateFromBrowser` are public for linkage only; do not call them.
+`dispatchFromBrowser`, `inputFromBrowser`, `navigateFromBrowser` and `respondFromBrowser` are public for linkage only; do not call them.
 
 ## ZindariServer
 
 | API | Behaviour |
 |---|---|
-| `ServerApplication(_:onError:)`, `respond(to:)` | Finds the first handler that fits and always gives a response |
+| `ServerApplication(_:files:onError:)`, `respond(to:)` | Finds the first handler that fits, then a file, and always gives a response |
+| `SiteFiles` | The files of a website, kept in memory |
 | `Handler(_:_:respond:)` | Answers one `Method` on one `Route`, with typed values |
 | `Request`, `RequestBody.collect(upTo:)` | An untrusted request; content is read with a limit |
-| `Response(text:)`, `ResponseBody(_:)`, `ResponseBody(streaming:)` | Complete or streamed content |
+| `Response(text:)`, `Response(json:)`, `ResponseBody(_:)`, `ResponseBody(streaming:)` | Complete or streamed content |
 | `RequestError(_:_:)` | Stops a request with a status and a message for the client |
 | `Headers`, `Status` | Case-insensitive names; values cannot add another header |
 
-`ZindariHummingbird` adds `serve(host:port:)` to `ServerApplication`. The API check does not cover adapters.
+`ZindariHummingbird` adds `serve(host:port:)` to `ServerApplication` and `SiteFiles(contentsOf:)`. The API check does not cover adapters.
 
 ## ZindariModels
 

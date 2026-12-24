@@ -2,18 +2,20 @@
 
 ```
 ZindariSignals          reactive engine; imports nothing
-ZindariRouter           addresses and routes; imports nothing
+ZindariRouter           addresses, routes and endpoint descriptions; imports ZindariModels
      ▲
 ZindariUI               components, elements, Mounter, RenderHost protocol
      ▲
-ZindariWeb              encodes render operations for the browser
+ZindariNetworking       requests to endpoints and their state, beside ZindariUI
+     ▲
+ZindariWeb              encodes render operations and sends requests in the browser
      │  CZindariWebBridge   the C functions between Swift and JavaScript
      ▼
 Runtime/                 decodes operations, owns the DOM, events and history, reports crashes
 
 ZindariModels           JSON models for client and server; imports nothing
 
-ZindariServer           requests, responses and handlers; imports ZindariRouter
+ZindariServer           requests, responses and handlers; imports ZindariRouter and ZindariModels
      ▲
 ZindariHummingbird      runs a server application; a package of its own in Adapters/
 ```
@@ -32,6 +34,9 @@ and platform frameworks.
 
 An event therefore costs two boundary crossings, however many nodes change.
 
+A request leaves through `request` and its response enters through `zindari_respond`. The response changes the request's
+state inside a batch, and steps 3 to 5 follow.
+
 ## Rules
 
 - `ZindariUI` never names a platform concept. Hosts map `NodeKind` to their own controls.
@@ -47,9 +52,9 @@ Created only when code needs them. The proposed list was evaluated as follows:
 | Proposed | Verdict |
 |---|---|
 | ZindariCore | Not needed; it would have no clear responsibility |
-| ZindariSignals, ZindariRouter, ZindariUI, ZindariWeb, ZindariModels, ZindariServer | Exist |
+| ZindariSignals, ZindariRouter, ZindariUI, ZindariWeb, ZindariModels, ZindariNetworking, ZindariServer | Exist |
 | ZindariState | Start inside ZindariSignals; split only if stores need their own dependencies |
-| ZindariNetworking, ZindariCLI, ZindariBuild | Phase 3–4 |
+| ZindariCLI, ZindariBuild | Phase 3–4 |
 | ZindariMacros | Only when a macro removes real boilerplate; adds swift-syntax |
 | ZindariStorage, ZindariSecurity | Part of ZindariServer until a second consumer exists |
 | ZindariDevTools | After the development server |
@@ -58,5 +63,6 @@ Created only when code needs them. The proposed list was evaluated as follows:
 ## Application structure
 
 The proposed `Pages/`, `Components/`, `Server/` layout is plausible but **not validated**. Client and server
-code must be separate SwiftPM targets to keep secrets out of the client. The likely design is a generated
+code must be separate SwiftPM targets to keep secrets out of the client; `Examples/Orders` shows the arrangement, and
+`Scripts/build-web.sh` refuses a web build that contains ZindariServer. The likely design is a generated
 manifest that maps folders to targets, plus generated route registration. Phase 3 must prove this.

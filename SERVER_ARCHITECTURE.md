@@ -1,6 +1,6 @@
 # Server architecture
 
-The server core and the Hummingbird adapter exist. Rendering pages, typed endpoints, sessions and databases do not.
+The server core and the Hummingbird adapter exist. So do typed endpoints. Rendering pages, sessions and databases do not.
 
 ## What exists
 
@@ -19,6 +19,9 @@ try await application.serve(port: 8080)
   500 and the request's identifier.
 - Request content is read with a limit. Response content can be streamed.
 - Unknown addresses give 404, other methods 405 with `Allow`, and HEAD works for every GET handler.
+- A `Handler` for an `Endpoint` reads the request's JSON into a model and requires the type `application/json`.
+- `SiteFiles` serves a web build from memory, so no path can reach another file. It has no compression and no ETag, so
+  browsers load files again each time.
 - On SIGTERM, the server finishes requests in progress and stops. Silent connections close after 60 seconds.
 
 **Not there yet:** a limit for the total time of a request, which a client that sends very slowly could abuse, a limit on

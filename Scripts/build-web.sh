@@ -33,6 +33,15 @@ if [ "$variant" = embedded ]; then
 fi
 swift build "${arguments[@]}"
 
+# Everything in a web build is public. A manifest that connects browser code with server code must not go unnoticed. SwiftPM
+# leaves this list for each module it compiles. Without it, the next build writes it again only if the module is still used.
+server="$(find "$package/.build/web-$variant" -name ZindariServer.SwiftFileList)"
+if [ -n "$server" ]; then
+  rm "$server"
+  echo "error: this web build contains ZindariServer; browser targets must not depend on server targets" >&2
+  exit 1
+fi
+
 output="$package/dist/$product-$variant"
 mkdir -p "$output"
 cp "$ROOT"/Runtime/* "$output/"

@@ -1,6 +1,22 @@
+Address  |  struct Address
+Address.init(parsing:)  |  init?(parsing path: String)
+Address.init(segments:)  |  init(segments: [String])
+Address.path  |  var path: String { get }
+Address.segments  |  let segments: [String]
+Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+Endpoint.hasInput  |  let hasInput: Bool
+Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
+Endpoint.init(_:_:response:)  |  init(_ method: Method, _ route: Route<Values>, response: Output.Type)
+Endpoint.method  |  let method: Method
+Endpoint.route  |  let route: Route<Values>
+EndpointCall  |  struct EndpointCall<Values, Input> where Values : Sendable, Input : Model
+EndpointCall.input  |  let input: Input
+EndpointCall.request  |  let request: Request
+EndpointCall.values  |  let values: Values
 Handler  |  struct Handler
 Handler.init(_:_:respond:)  |  init(_ method: Method, _ route: Route<Void>, respond: @escaping @Sendable (Request) async throws -> Response)
 Handler.init(_:_:respond:)  |  init<Values>(_ method: Method, _ route: Route<Values>, respond: @escaping @Sendable (Request, Values) async throws -> Response) where Values : Sendable
+Handler.init(_:limit:respond:)  |  init<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, limit: Int = 1_000_000, respond: @escaping @Sendable (EndpointCall<Values, Input>) async throws -> Output) where Values : Sendable, Input : SendableMetatype, Input : Model, Output : SendableMetatype, Output : Model
 HeaderField  |  struct HeaderField
 HeaderField.name  |  let name: String
 HeaderField.value  |  let value: String
@@ -9,6 +25,34 @@ Headers.add(_:for:)  |  mutating func add(_ value: String, for name: String)
 Headers.fields  |  var fields: [HeaderField] { get }
 Headers.init()  |  init()
 Headers.subscript(_:)  |  subscript(name: String) -> String? { get set }
+JSONError  |  enum JSONError
+JSONError.invalidSyntax(offset:)  |  case invalidSyntax(offset: Int)
+JSONError.missingField(_:)  |  case missingField(String)
+JSONError.tooDeep(limit:)  |  case tooDeep(limit: Int)
+JSONError.wrongType(field:)  |  case wrongType(field: String)
+JSONObject  |  struct JSONObject
+JSONObject.Field  |  struct Field
+JSONObject.Field.name  |  let name: String
+JSONObject.Field.value  |  let value: JSONValue
+JSONObject.fields  |  var fields: [JSONObject.Field] { get }
+JSONObject.init()  |  init()
+JSONObject.read(_:)  |  func read<Value>(_ name: String) throws(JSONError) -> Value where Value : Model
+JSONObject.read(_:)  |  func read<Value>(_ name: String) throws(JSONError) -> Value? where Value : Model
+JSONObject.set(_:for:)  |  mutating func set(_ value: JSONValue, for name: String)
+JSONObject.value(for:)  |  func value(for name: String) -> JSONValue?
+JSONObject.write(_:as:)  |  mutating func write<Value>(_ value: Value, as name: String) where Value : Model
+JSONObject.write(_:as:)  |  mutating func write<Value>(_ value: Value?, as name: String) where Value : Model
+JSONValue  |  enum JSONValue
+JSONValue.array(_:)  |  case array([JSONValue])
+JSONValue.bool(_:)  |  case bool(Bool)
+JSONValue.bytes  |  var bytes: [UInt8] { get }
+JSONValue.double(_:)  |  case double(Double)
+JSONValue.init(parsing:)  |  init(parsing bytes: [UInt8]) throws(JSONError)
+JSONValue.init(parsing:)  |  init(parsing text: String) throws(JSONError)
+JSONValue.integer(_:)  |  case integer(Int64)
+JSONValue.null  |  case null
+JSONValue.object(_:)  |  case object(JSONObject)
+JSONValue.string(_:)  |  case string(String)
 Method  |  enum Method
 Method.delete  |  case delete
 Method.get  |  case get
@@ -18,6 +62,18 @@ Method.options  |  case options
 Method.patch  |  case patch
 Method.post  |  case post
 Method.put  |  case put
+Model  |  protocol Model
+Model.init(json:)  |  init(json: JSONValue) throws(JSONError)
+Model.json  |  var json: JSONValue { get }
+ModelObject  |  protocol ModelObject : Model
+ModelObject.init(from:)  |  init(from object: JSONObject) throws(JSONError)
+ModelObject.init(json:)  |  init(json: JSONValue) throws(JSONError)
+ModelObject.json  |  var json: JSONValue { get }
+ModelObject.write(to:)  |  func write(to object: inout JSONObject)
+Nothing  |  struct Nothing
+Nothing.init()  |  init()
+Nothing.init(json:)  |  init(json: JSONValue) throws(JSONError)
+Nothing.json  |  var json: JSONValue { get }
 Request  |  struct Request
 Request.address  |  let address: Address?
 Request.body  |  let body: RequestBody
@@ -41,6 +97,7 @@ Response  |  struct Response
 Response.body  |  var body: ResponseBody
 Response.headers  |  var headers: Headers
 Response.init(status:headers:body:)  |  init(status: Status = .ok, headers: Headers = Headers(), body: ResponseBody = ResponseBody([]))
+Response.init(status:json:)  |  init<Content>(status: Status = .ok, json content: Content) where Content : Model
 Response.init(status:text:)  |  init(status: Status = .ok, text: String)
 Response.status  |  var status: Status
 ResponseBody  |  struct ResponseBody
@@ -49,9 +106,26 @@ ResponseBody.init(_:)  |  init(_ bytes: [UInt8])
 ResponseBody.init(streaming:)  |  init(streaming produce: @escaping @Sendable (Send) async throws -> Void)
 ResponseBody.length  |  let length: Int?
 ResponseBody.write(to:)  |  func write(to send: Send) async throws
+Route  |  struct Route<Values>
+Route.address()  |  func address() -> Address
+Route.address(_:)  |  func address(_ value: Values) -> Address
+Route.address(_:_:)  |  func address<First, Second>(_ first: First, _ second: Second) -> Address where Values == (First, Second)
+Route.address(_:_:_:)  |  func address<First, Second, Third>(_ first: First, _ second: Second, _ third: Third) -> Address where Values == (First, Second, Third)
+Route.init(_:)  |  init(_ pattern: String)
+Route.init(_:_:)  |  init(_ pattern: String, _ type: Values.Type)
+Route.init(_:_:_:)  |  init<First, Second>(_ pattern: String, _ first: First.Type, _ second: Second.Type) where Values == (First, Second), First : RouteParameter, Second : RouteParameter
+Route.init(_:_:_:_:)  |  init<First, Second, Third>(_ pattern: String, _ first: First.Type, _ second: Second.Type, _ third: Third.Type) where Values == (First, Second, Third), First : RouteParameter, Second : RouteParameter, Third : RouteParameter
+Route.path(for:)  |  func path(for values: Values) -> String
+Route.pattern  |  let pattern: String
+Route.values(in:)  |  func values(in address: Address) -> Values?
+RouteParameter  |  protocol RouteParameter : Sendable
+RouteParameter.init(routeText:)  |  init?(routeText: String)
+RouteParameter.routeText  |  var routeText: String { get }
 ServerApplication  |  struct ServerApplication
-ServerApplication.init(_:onError:)  |  init(_ handlers: [Handler], onError: @escaping @Sendable (any Error, Request) -> Void)
+ServerApplication.init(_:files:onError:)  |  init(_ handlers: [Handler], files: SiteFiles = SiteFiles(), onError: @escaping @Sendable (any Error, Request) -> Void)
 ServerApplication.respond(to:)  |  func respond(to request: Request) async -> Response
+SiteFiles  |  struct SiteFiles
+SiteFiles.init(_:)  |  init(_ files: [String : [UInt8]] = [:])
 Status  |  enum Status
 Status.badRequest  |  case badRequest
 Status.conflict  |  case conflict
@@ -70,3 +144,4 @@ Status.serviceUnavailable  |  case serviceUnavailable
 Status.tooManyRequests  |  case tooManyRequests
 Status.unauthorized  |  case unauthorized
 Status.unprocessableContent  |  case unprocessableContent
+Status.unsupportedMediaType  |  case unsupportedMediaType

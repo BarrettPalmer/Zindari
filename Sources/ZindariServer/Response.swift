@@ -11,6 +11,7 @@ public enum Status: Int, Sendable {
     case methodNotAllowed = 405
     case conflict = 409
     case contentTooLarge = 413
+    case unsupportedMediaType = 415
     case unprocessableContent = 422
     case tooManyRequests = 429
     case internalServerError = 500

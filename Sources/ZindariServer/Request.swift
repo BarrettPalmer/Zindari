@@ -1,15 +1,5 @@
 import ZindariRouter
 
-public enum Method: String, CaseIterable, Sendable {
-    case get = "GET"
-    case head = "HEAD"
-    case post = "POST"
-    case put = "PUT"
-    case patch = "PATCH"
-    case delete = "DELETE"
-    case options = "OPTIONS"
-}
-
 /// One request, independent of the server that received it. Everything in it is untrusted, except `id`.
 public struct Request: Sendable {
     /// Chosen by Zindari. The response carries it as `x-request-id`, which connects a report from a user with the log.

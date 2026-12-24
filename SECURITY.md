@@ -12,6 +12,8 @@ Report vulnerabilities privately to the repository owner, never in an issue.
 | No `eval` or HTML parsing in the runtime | Architecture check |
 | Content security policy in the page template; inline scripts are blocked | Browser tests fail on reported violations |
 | Request identifiers, limited request content, hidden error details, headers that cannot be injected | Server tests |
+| Endpoints refuse content that is not `application/json`, which a form on another website cannot send unasked | Server and browser tests |
+| A web build that contains ZindariServer fails | `Scripts/build-web.sh` |
 | Swift 6 data-race checking | Compiler |
 | No third-party packages in browser applications | [DEPENDENCIES.md](DEPENDENCIES.md) |
 
@@ -20,7 +22,8 @@ JavaScript `eval`. A policy in a `<meta>` tag cannot set `frame-ancestors`; depl
 
 ## Required of future work
 
-- Client and server are separate targets, and a build check proves the client contains no server module.
+- Client and server are separate targets. The build check knows only ZindariServer, so a target with secrets must depend
+  on it, or stay out of the client in another way.
 - Everything in a Wasm file is public. Never put a secret in client code.
 - The server validates all input, whatever the client did.
 - Cookies default to `HttpOnly`, `Secure` and `SameSite=Lax`. State-changing cookie-authenticated requests

@@ -29,6 +29,10 @@
             return showPath?(path) ?? false
         }
 
+        static func update(_ change: () -> Void) {
+            mounter?.update(change)
+        }
+
         private static func makeMounter() -> Mounter<WebHost> {
             let runtime = ReactiveRuntime()
             runtime.onFailure = report

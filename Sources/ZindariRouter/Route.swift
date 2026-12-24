@@ -37,6 +37,9 @@ public struct Route<Values>: Sendable {
         return read(texts)
     }
 
+    /// For code that works with routes of any form. Applications use `address(…)`.
+    public func path(for values: Values) -> String { makeAddress(values).path }
+
     fileprivate func makeAddress(_ values: Values) -> Address {
         var texts = write(values).makeIterator()
         return Address(

@@ -27,6 +27,22 @@ ElementBuilder.buildBlock(_:)  |  static func buildBlock(_ parts: [Element]...) 
 ElementBuilder.buildExpression(_:)  |  static func buildExpression(_ element: Element) -> [Element]
 ElementBuilder.buildExpression(_:)  |  static func buildExpression<Content>(_ component: Content) -> [Element] where Content : Component
 ElementBuilder.buildFinalResult(_:)  |  static func buildFinalResult(_ elements: [Element]) -> Element
+Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+Endpoint.hasInput  |  let hasInput: Bool
+Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
+Endpoint.init(_:_:response:)  |  init(_ method: Method, _ route: Route<Values>, response: Output.Type)
+Endpoint.method  |  let method: Method
+Endpoint.route  |  let route: Route<Values>
+EndpointClient  |  struct EndpointClient
+EndpointClient.Deliver  |  typealias Deliver = (IncomingResponse?) -> Void
+EndpointClient.init(send:)  |  init(send: @escaping (OutgoingRequest, @escaping EndpointClient.Deliver) -> () -> Void)
+EndpointClient.request(_:in:)  |  func request<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, in scope: Scope) -> EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+EndpointRequest  |  final class EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+EndpointRequest.send()  |  func send()
+EndpointRequest.send(_:)  |  func send(_ input: Input)
+EndpointRequest.send(_:)  |  func send(_ values: Values)
+EndpointRequest.send(_:_:)  |  func send(_ values: Values, _ input: Input)
+EndpointRequest.state  |  var state: RequestState<Output> { get }
 EventKind  |  enum EventKind
 EventKind.init(rawValue:)  |  init?(rawValue: UInt8)
 EventKind.input  |  case input
@@ -49,6 +65,38 @@ HeadingLevel.one  |  case one
 HeadingLevel.six  |  case six
 HeadingLevel.three  |  case three
 HeadingLevel.two  |  case two
+IncomingResponse  |  struct IncomingResponse
+IncomingResponse.content  |  let content: [UInt8]
+IncomingResponse.init(status:content:)  |  init(status: Int, content: [UInt8])
+IncomingResponse.status  |  let status: Int
+JSONError  |  enum JSONError
+JSONError.invalidSyntax(offset:)  |  case invalidSyntax(offset: Int)
+JSONError.missingField(_:)  |  case missingField(String)
+JSONError.tooDeep(limit:)  |  case tooDeep(limit: Int)
+JSONError.wrongType(field:)  |  case wrongType(field: String)
+JSONObject  |  struct JSONObject
+JSONObject.Field  |  struct Field
+JSONObject.Field.name  |  let name: String
+JSONObject.Field.value  |  let value: JSONValue
+JSONObject.fields  |  var fields: [JSONObject.Field] { get }
+JSONObject.init()  |  init()
+JSONObject.read(_:)  |  func read<Value>(_ name: String) throws(JSONError) -> Value where Value : Model
+JSONObject.read(_:)  |  func read<Value>(_ name: String) throws(JSONError) -> Value? where Value : Model
+JSONObject.set(_:for:)  |  mutating func set(_ value: JSONValue, for name: String)
+JSONObject.value(for:)  |  func value(for name: String) -> JSONValue?
+JSONObject.write(_:as:)  |  mutating func write<Value>(_ value: Value, as name: String) where Value : Model
+JSONObject.write(_:as:)  |  mutating func write<Value>(_ value: Value?, as name: String) where Value : Model
+JSONValue  |  enum JSONValue
+JSONValue.array(_:)  |  case array([JSONValue])
+JSONValue.bool(_:)  |  case bool(Bool)
+JSONValue.bytes  |  var bytes: [UInt8] { get }
+JSONValue.double(_:)  |  case double(Double)
+JSONValue.init(parsing:)  |  init(parsing bytes: [UInt8]) throws(JSONError)
+JSONValue.init(parsing:)  |  init(parsing text: String) throws(JSONError)
+JSONValue.integer(_:)  |  case integer(Int64)
+JSONValue.null  |  case null
+JSONValue.object(_:)  |  case object(JSONObject)
+JSONValue.string(_:)  |  case string(String)
 KeyedElement  |  struct KeyedElement
 KeyedElement.init(key:makeBody:)  |  init(key: Int, makeBody: @escaping (Scope) -> Element)
 KeyedElement.key  |  let key: Int
@@ -57,6 +105,23 @@ Link  |  struct Link
 Link.body(in:)  |  func body(in scope: Scope) -> Element
 Link.init(_:to:)  |  init(_ label: String, to address: Address)
 Link.init(to:label:)  |  init(to address: Address, label: @escaping () -> String)
+Method  |  enum Method
+Method.delete  |  case delete
+Method.get  |  case get
+Method.head  |  case head
+Method.init(rawValue:)  |  init?(rawValue: String)
+Method.options  |  case options
+Method.patch  |  case patch
+Method.post  |  case post
+Method.put  |  case put
+Model  |  protocol Model
+Model.init(json:)  |  init(json: JSONValue) throws(JSONError)
+Model.json  |  var json: JSONValue { get }
+ModelObject  |  protocol ModelObject : Model
+ModelObject.init(from:)  |  init(from object: JSONObject) throws(JSONError)
+ModelObject.init(json:)  |  init(json: JSONValue) throws(JSONError)
+ModelObject.json  |  var json: JSONValue { get }
+ModelObject.write(to:)  |  func write(to object: inout JSONObject)
 Mounter  |  final class Mounter<Host> where Host : RenderHost
 Mounter.dispatch(_:to:)  |  func dispatch(_ event: EventKind, to node: NodeID)
 Mounter.dispatchInput(_:to:)  |  func dispatchInput(_ text: String, to node: NodeID)
@@ -66,6 +131,7 @@ Mounter.mount(at:_:)  |  func mount<Root>(at start: Address?, _ makeRoot: (Compu
 Mounter.navigate(to:)  |  func navigate(to destination: Address?) -> Bool
 Mounter.onError(_:)  |  func onError(_ handler: @escaping (any Error) -> Void)
 Mounter.unmount()  |  func unmount()
+Mounter.update(_:)  |  func update(_ change: () -> Void)
 NodeID  |  struct NodeID
 NodeID.init(rawValue:)  |  init(rawValue: UInt32)
 NodeID.rawValue  |  let rawValue: UInt32
@@ -78,6 +144,14 @@ NodeKind.link  |  case link
 NodeKind.stack(_:)  |  case stack(StackAxis)
 NodeKind.text  |  case text
 NodeKind.textField  |  case textField
+Nothing  |  struct Nothing
+Nothing.init()  |  init()
+Nothing.init(json:)  |  init(json: JSONValue) throws(JSONError)
+Nothing.json  |  var json: JSONValue { get }
+OutgoingRequest  |  struct OutgoingRequest
+OutgoingRequest.content  |  let content: [UInt8]?
+OutgoingRequest.method  |  let method: Method
+OutgoingRequest.path  |  let path: String
 Page  |  struct Page
 Page.init(_:content:)  |  init<Values>(_ route: Route<Values>, @ElementBuilder content: @escaping (Values) -> Element)
 Pages  |  struct Pages
@@ -108,6 +182,18 @@ RenderHost.remove(_:)  |  func remove(_ node: NodeID)
 RenderHost.setAddress(_:of:)  |  func setAddress(_ address: Address, of node: NodeID)
 RenderHost.setLabel(_:of:)  |  func setLabel(_ label: String, of node: NodeID)
 RenderHost.setText(_:of:)  |  func setText(_ text: String, of node: NodeID)
+RequestFailure  |  enum RequestFailure
+RequestFailure.refused(status:message:)  |  case refused(status: Int, message: String)
+RequestFailure.unreachable  |  case unreachable
+RequestFailure.unreadable  |  case unreadable
+RequestState  |  enum RequestState<Output>
+RequestState.failed(_:)  |  case failed(RequestFailure)
+RequestState.failure  |  var failure: RequestFailure? { get }
+RequestState.idle  |  case idle
+RequestState.isLoading  |  var isLoading: Bool { get }
+RequestState.loaded(_:)  |  case loaded(Output)
+RequestState.loading(previous:)  |  case loading(previous: Output?)
+RequestState.value  |  var value: Output? { get }
 Route  |  struct Route<Values>
 Route.address()  |  func address() -> Address
 Route.address(_:)  |  func address(_ value: Values) -> Address
@@ -117,6 +203,7 @@ Route.init(_:)  |  init(_ pattern: String)
 Route.init(_:_:)  |  init(_ pattern: String, _ type: Values.Type)
 Route.init(_:_:_:)  |  init<First, Second>(_ pattern: String, _ first: First.Type, _ second: Second.Type) where Values == (First, Second), First : RouteParameter, Second : RouteParameter
 Route.init(_:_:_:_:)  |  init<First, Second, Third>(_ pattern: String, _ first: First.Type, _ second: Second.Type, _ third: Third.Type) where Values == (First, Second, Third), First : RouteParameter, Second : RouteParameter, Third : RouteParameter
+Route.path(for:)  |  func path(for values: Values) -> String
 Route.pattern  |  let pattern: String
 Route.values(in:)  |  func values(in address: Address) -> Values?
 RouteParameter  |  protocol RouteParameter : Sendable

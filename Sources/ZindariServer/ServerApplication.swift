@@ -1,4 +1,4 @@
-import ZindariRouter
+@_exported import ZindariRouter
 
 /// Answers requests of one method on one route.
 public struct Handler: Sendable {
@@ -31,12 +31,17 @@ public struct Handler: Sendable {
 /// an adapter such as ZindariHummingbird calls it for requests from the network.
 public struct ServerApplication: Sendable {
     private let handlers: [Handler]
+    private let files: SiteFiles
     private let onError: @Sendable (any Error, Request) -> Void
 
-    /// The first handler that fits a request answers it. `onError` receives every error that is not a `RequestError`.
+    /// The first handler that fits a request answers it, and then a file. `onError` receives every error that is not a `RequestError`.
     /// The client only learns the request's identifier.
-    public init(_ handlers: [Handler], onError: @escaping @Sendable (any Error, Request) -> Void) {
+    public init(
+        _ handlers: [Handler], files: SiteFiles = SiteFiles(),
+        onError: @escaping @Sendable (any Error, Request) -> Void
+    ) {
         self.handlers = handlers
+        self.files = files
         self.onError = onError
     }
 
@@ -76,7 +81,11 @@ public struct ServerApplication: Sendable {
                 handler.match(address).map { (method: handler.method, respond: $0) }
             }
         }
-        guard let candidates, !candidates.isEmpty else { throw RequestError(.notFound, "Not found") }
+        guard var candidates else { throw RequestError(.notFound, "Not found") }
+        if candidates.isEmpty, let file = request.address.flatMap(files.response) {
+            candidates = [(method: .get, respond: { _ in file })]
+        }
+        guard !candidates.isEmpty else { throw RequestError(.notFound, "Not found") }
         if let exact = candidates.first(where: { $0.method == request.method }) { return exact.respond }
         if request.method == .head, let get = candidates.first(where: { $0.method == .get }) {
             return get.respond

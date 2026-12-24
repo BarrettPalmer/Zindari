@@ -32,9 +32,16 @@ wait "$interface" || status=1
 
 if [ "$level" = --web ]; then
   Scripts/check-reproducible.sh
-  Scripts/build-web.sh Tests/Browser/Fixture Fixture embedded & embedded=$!
-  Scripts/build-web.sh Tests/Browser/Fixture Fixture full & full=$!
-  wait "$embedded"
-  wait "$full"
+  # Two at a time: the variants are independent, but each build already uses several processor cores.
+  for site in "Tests/Browser/Fixture Fixture" "Examples/Orders OrdersClient"; do
+    # shellcheck disable=SC2086 # The two words are two arguments.
+    Scripts/build-web.sh $site embedded & embedded=$!
+    # shellcheck disable=SC2086
+    Scripts/build-web.sh $site full & full=$!
+    wait "$embedded"
+    wait "$full"
+  done
+  swift build --package-path Examples/Orders --product OrdersServer
+  cp "$(swift build --package-path Examples/Orders --show-bin-path)/OrdersServer" Examples/Orders/dist/
   (cd Tests/Browser && node_modules/.bin/playwright test)
 fi

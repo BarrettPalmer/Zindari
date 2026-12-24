@@ -33,6 +33,7 @@ struct Main {
 - JSON models without Foundation, for browsers and servers.
 - Crash detection in the browser.
 - Typed routes, links and pages with browser history.
+- Typed endpoints: one description, a Swift handler on the server and a reactive request in the browser.
 - Browser rendering through WebAssembly, tested in Chrome, Firefox and WebKit.
 
 A server core exists, but it does not render pages yet. The CLI, SSR, forms and native renderers do **not** exist yet.
