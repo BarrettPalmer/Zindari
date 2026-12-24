@@ -1,0 +1,7 @@
+{
+  "name": "zindari-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "playwright test", "benchmark": "node benchmark.js" },
+  "devDependencies": { "@playwright/test": "1.65.0" }
+}

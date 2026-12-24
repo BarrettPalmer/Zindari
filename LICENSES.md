@@ -1,0 +1,25 @@
+# Licenses
+
+## Zindari
+
+**Undecided, by the owner's choice.** Do not assume that Zindari will be open source, and do not add a `LICENSE`
+file or license headers. Until the owner decides, nobody else has permission to use this code.
+
+## Third-party code in built applications
+
+A Wasm file produced by Zindari contains parts of:
+
+| Component | License | Status |
+|---|---|---|
+| Swift standard library | Apache-2.0 with Runtime Library Exception | The exception covers compiled output |
+| wasi-libc and the code it bundles | Several permissive licenses | **To verify** before release; notices may be required |
+| Unicode data tables | Derived from Unicode data | **To verify** before release |
+
+## Development tools
+
+Playwright is Apache-2.0 and is not distributed with Zindari.
+
+## Provenance
+
+Zindari's source is original. Projects that inspired its design are listed in [RESEARCH.md](RESEARCH.md); none of
+their source is included.

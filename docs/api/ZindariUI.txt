@@ -1,0 +1,132 @@
+Button  |  struct Button
+Button.body(in:)  |  func body(in scope: Scope) -> Element
+Button.init(_:action:)  |  init(_ label: String, action: @escaping () -> Void)
+Button.init(action:label:)  |  init(action: @escaping () -> Void, label: @escaping () -> String)
+Component  |  protocol Component
+Component.body(in:)  |  @ElementBuilder func body(in scope: Scope) -> Element
+Computed  |  final class Computed<Value>
+Computed.peek()  |  func peek() -> Value
+Computed.value  |  var value: Value { get }
+Element  |  indirect enum Element
+Element.button(label:action:)  |  case button(label: TextContent, action: () -> Void)
+Element.component(_:)  |  case component((Scope) -> Element)
+Element.dynamic(_:)  |  case dynamic(() -> [KeyedElement])
+Element.group(_:)  |  case group([Element])
+Element.stack(_:_:)  |  case stack(StackAxis, [Element])
+Element.text(_:_:)  |  case text(TextRole, TextContent)
+Element.textField(label:text:)  |  case textField(label: TextContent, text: Signal<String>)
+ElementBuilder  |  @resultBuilder enum ElementBuilder
+ElementBuilder.buildArray(_:)  |  static func buildArray(_ parts: [[Element]]) -> [Element]
+ElementBuilder.buildBlock(_:)  |  static func buildBlock(_ parts: [Element]...) -> [Element]
+ElementBuilder.buildExpression(_:)  |  static func buildExpression(_ element: Element) -> [Element]
+ElementBuilder.buildExpression(_:)  |  static func buildExpression<Content>(_ component: Content) -> [Element] where Content : Component
+ElementBuilder.buildFinalResult(_:)  |  static func buildFinalResult(_ elements: [Element]) -> Element
+EventKind  |  enum EventKind
+EventKind.init(rawValue:)  |  init?(rawValue: UInt8)
+EventKind.input  |  case input
+EventKind.press  |  case press
+ForEach  |  struct ForEach<Item, ID> where Item : Equatable, ID : Hashable
+ForEach.body(in:)  |  func body(in scope: Scope) -> Element
+ForEach.init(_:id:content:)  |  init(_ items: @escaping () -> [Item], id: @escaping (Item) -> ID, @ElementBuilder content: @escaping (Computed<Item>) -> Element)
+HStack  |  struct HStack
+HStack.body(in:)  |  func body(in scope: Scope) -> Element
+HStack.init(content:)  |  init(@ElementBuilder content: () -> Element)
+Heading  |  struct Heading
+Heading.body(in:)  |  func body(in scope: Scope) -> Element
+Heading.init(_:level:)  |  init(_ text: String, level: HeadingLevel = .one)
+Heading.init(level:_:)  |  init(level: HeadingLevel = .one, _ text: @escaping () -> String)
+HeadingLevel  |  enum HeadingLevel
+HeadingLevel.five  |  case five
+HeadingLevel.four  |  case four
+HeadingLevel.init(rawValue:)  |  init?(rawValue: UInt8)
+HeadingLevel.one  |  case one
+HeadingLevel.six  |  case six
+HeadingLevel.three  |  case three
+HeadingLevel.two  |  case two
+KeyedElement  |  struct KeyedElement
+KeyedElement.init(key:makeBody:)  |  init(key: Int, makeBody: @escaping (Scope) -> Element)
+KeyedElement.key  |  let key: Int
+KeyedElement.makeBody  |  let makeBody: (Scope) -> Element
+Mounter  |  final class Mounter<Host> where Host : RenderHost
+Mounter.dispatch(_:to:)  |  func dispatch(_ event: EventKind, to node: NodeID)
+Mounter.dispatchInput(_:to:)  |  func dispatchInput(_ text: String, to node: NodeID)
+Mounter.init(host:runtime:)  |  init(host: Host, runtime: ReactiveRuntime = ReactiveRuntime())
+Mounter.mount(_:)  |  func mount<Root>(_ root: Root) where Root : Component
+Mounter.onError(_:)  |  func onError(_ handler: @escaping (any Error) -> Void)
+Mounter.unmount()  |  func unmount()
+NodeID  |  struct NodeID
+NodeID.init(rawValue:)  |  init(rawValue: UInt32)
+NodeID.rawValue  |  let rawValue: UInt32
+NodeID.root  |  static let root: NodeID
+NodeKind  |  enum NodeKind
+NodeKind.anchor  |  case anchor
+NodeKind.button  |  case button
+NodeKind.heading(_:)  |  case heading(HeadingLevel)
+NodeKind.stack(_:)  |  case stack(StackAxis)
+NodeKind.text  |  case text
+NodeKind.textField  |  case textField
+ReactiveError  |  enum ReactiveError
+ReactiveError.runawayEffects(limit:)  |  case runawayEffects(limit: Int)
+ReactiveMetrics  |  struct ReactiveMetrics
+ReactiveMetrics.computedEvaluations  |  var computedEvaluations: Int
+ReactiveMetrics.effectExecutions  |  var effectExecutions: Int
+ReactiveMetrics.init()  |  init()
+ReactiveMetrics.signalReads  |  var signalReads: Int
+ReactiveMetrics.signalWrites  |  var signalWrites: Int
+ReactiveRuntime  |  final class ReactiveRuntime
+ReactiveRuntime.batch(_:)  |  func batch<Result>(_ body: () throws -> Result) rethrows -> Result
+ReactiveRuntime.fail(_:)  |  func fail(_ message: String) -> Never
+ReactiveRuntime.init()  |  init()
+ReactiveRuntime.metrics  |  var metrics: ReactiveMetrics { get }
+ReactiveRuntime.onFailure  |  var onFailure: ((String) -> Void)?
+ReactiveRuntime.resetMetrics()  |  func resetMetrics()
+ReactiveRuntime.untracked(_:)  |  func untracked<Result>(_ body: () throws -> Result) rethrows -> Result
+RenderHost  |  protocol RenderHost : AnyObject
+RenderHost.commit()  |  func commit()
+RenderHost.create(_:kind:)  |  func create(_ node: NodeID, kind: NodeKind)
+RenderHost.insert(_:into:before:)  |  func insert(_ node: NodeID, into parent: NodeID, before sibling: NodeID?)
+RenderHost.listen(for:on:)  |  func listen(for event: EventKind, on node: NodeID)
+RenderHost.remove(_:)  |  func remove(_ node: NodeID)
+RenderHost.setLabel(_:of:)  |  func setLabel(_ label: String, of node: NodeID)
+RenderHost.setText(_:of:)  |  func setText(_ text: String, of node: NodeID)
+Scope  |  final class Scope
+Scope.computed(_:)  |  func computed<Value>(_ compute: @escaping () -> Value) -> Computed<Value> where Value : Equatable
+Scope.computed(isEqual:_:)  |  func computed<Value>(isEqual: @escaping (Value, Value) -> Bool, _ compute: @escaping () -> Value) -> Computed<Value>
+Scope.dispose()  |  func dispose()
+Scope.effect(_:)  |  func effect(_ body: @escaping () throws -> Void)
+Scope.init(runtime:)  |  init(runtime: ReactiveRuntime = ReactiveRuntime())
+Scope.isDisposed  |  var isDisposed: Bool { get }
+Scope.makeChild()  |  func makeChild() -> Scope
+Scope.onCleanup(_:)  |  func onCleanup(_ cleanup: @escaping () -> Void)
+Scope.onError(_:)  |  func onError(_ handler: @escaping (any Error) -> Void)
+Scope.runtime  |  let runtime: ReactiveRuntime
+Scope.scopedEffect(_:)  |  func scopedEffect(_ body: @escaping (Scope) throws -> Void)
+Scope.signal(_:)  |  func signal<Value>(_ value: Value) -> Signal<Value> where Value : Equatable
+Scope.signal(_:isEqual:)  |  func signal<Value>(_ value: Value, isEqual: @escaping (Value, Value) -> Bool) -> Signal<Value>
+Show  |  struct Show
+Show.body(in:)  |  func body(in scope: Scope) -> Element
+Show.init(when:content:)  |  init(when condition: @escaping () -> Bool, @ElementBuilder content: @escaping () -> Element)
+Show.init(when:content:otherwise:)  |  init(when condition: @escaping () -> Bool, @ElementBuilder content: @escaping () -> Element, @ElementBuilder otherwise alternative: @escaping () -> Element)
+Signal  |  final class Signal<Value>
+Signal.peek()  |  func peek() -> Value
+Signal.value  |  var value: Value { get set }
+StackAxis  |  enum StackAxis
+StackAxis.horizontal  |  case horizontal
+StackAxis.vertical  |  case vertical
+Text  |  struct Text
+Text.body(in:)  |  func body(in scope: Scope) -> Element
+Text.init(_:)  |  init(_ text: @escaping () -> String)
+Text.init(_:)  |  init(_ text: String)
+TextContent  |  enum TextContent
+TextContent.fixed(_:)  |  case fixed(String)
+TextContent.reactive(_:)  |  case reactive(() -> String)
+TextField  |  struct TextField
+TextField.body(in:)  |  func body(in scope: Scope) -> Element
+TextField.init(_:text:)  |  init(_ label: String, text: Signal<String>)
+TextField.init(text:label:)  |  init(text: Signal<String>, label: @escaping () -> String)
+TextRole  |  enum TextRole
+TextRole.body  |  case body
+TextRole.heading(_:)  |  case heading(HeadingLevel)
+VStack  |  struct VStack
+VStack.body(in:)  |  func body(in scope: Scope) -> Element
+VStack.init(content:)  |  init(@ElementBuilder content: () -> Element)

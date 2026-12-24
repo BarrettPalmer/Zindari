@@ -1,0 +1,36 @@
+Computed  |  final class Computed<Value>
+Computed.peek()  |  func peek() -> Value
+Computed.value  |  var value: Value { get }
+ReactiveError  |  enum ReactiveError
+ReactiveError.runawayEffects(limit:)  |  case runawayEffects(limit: Int)
+ReactiveMetrics  |  struct ReactiveMetrics
+ReactiveMetrics.computedEvaluations  |  var computedEvaluations: Int
+ReactiveMetrics.effectExecutions  |  var effectExecutions: Int
+ReactiveMetrics.init()  |  init()
+ReactiveMetrics.signalReads  |  var signalReads: Int
+ReactiveMetrics.signalWrites  |  var signalWrites: Int
+ReactiveRuntime  |  final class ReactiveRuntime
+ReactiveRuntime.batch(_:)  |  func batch<Result>(_ body: () throws -> Result) rethrows -> Result
+ReactiveRuntime.fail(_:)  |  func fail(_ message: String) -> Never
+ReactiveRuntime.init()  |  init()
+ReactiveRuntime.metrics  |  var metrics: ReactiveMetrics { get }
+ReactiveRuntime.onFailure  |  var onFailure: ((String) -> Void)?
+ReactiveRuntime.resetMetrics()  |  func resetMetrics()
+ReactiveRuntime.untracked(_:)  |  func untracked<Result>(_ body: () throws -> Result) rethrows -> Result
+Scope  |  final class Scope
+Scope.computed(_:)  |  func computed<Value>(_ compute: @escaping () -> Value) -> Computed<Value> where Value : Equatable
+Scope.computed(isEqual:_:)  |  func computed<Value>(isEqual: @escaping (Value, Value) -> Bool, _ compute: @escaping () -> Value) -> Computed<Value>
+Scope.dispose()  |  func dispose()
+Scope.effect(_:)  |  func effect(_ body: @escaping () throws -> Void)
+Scope.init(runtime:)  |  init(runtime: ReactiveRuntime = ReactiveRuntime())
+Scope.isDisposed  |  var isDisposed: Bool { get }
+Scope.makeChild()  |  func makeChild() -> Scope
+Scope.onCleanup(_:)  |  func onCleanup(_ cleanup: @escaping () -> Void)
+Scope.onError(_:)  |  func onError(_ handler: @escaping (any Error) -> Void)
+Scope.runtime  |  let runtime: ReactiveRuntime
+Scope.scopedEffect(_:)  |  func scopedEffect(_ body: @escaping (Scope) throws -> Void)
+Scope.signal(_:)  |  func signal<Value>(_ value: Value) -> Signal<Value> where Value : Equatable
+Scope.signal(_:isEqual:)  |  func signal<Value>(_ value: Value, isEqual: @escaping (Value, Value) -> Bool) -> Signal<Value>
+Signal  |  final class Signal<Value>
+Signal.peek()  |  func peek() -> Value
+Signal.value  |  var value: Value { get set }

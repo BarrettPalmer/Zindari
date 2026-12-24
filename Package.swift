@@ -1,0 +1,31 @@
+// swift-tools-version: 6.3
+import PackageDescription
+
+let package = Package(
+    name: "zindari",
+    platforms: [.macOS(.v14), .iOS(.v17)],
+    products: [
+        .library(name: "ZindariModels", targets: ["ZindariModels"]),
+        .library(name: "ZindariSignals", targets: ["ZindariSignals"]),
+        .library(name: "ZindariUI", targets: ["ZindariUI"]),
+        .library(name: "ZindariWeb", targets: ["ZindariWeb"]),
+    ],
+    targets: [
+        .target(name: "ZindariModels"),
+        .target(name: "ZindariSignals"),
+        .target(name: "ZindariUI", dependencies: ["ZindariSignals"]),
+        .target(name: "CZindariWebBridge"),
+        .target(
+            name: "ZindariWeb",
+            dependencies: [
+                "ZindariUI",
+                .target(name: "CZindariWebBridge", condition: .when(platforms: [.wasi])),
+            ]
+        ),
+        .testTarget(name: "ZindariModelsTests", dependencies: ["ZindariModels"]),
+        .testTarget(name: "ZindariSignalsTests", dependencies: ["ZindariSignals"]),
+        .testTarget(name: "ZindariUITests", dependencies: ["ZindariUI"]),
+        .testTarget(name: "ZindariWebTests", dependencies: ["ZindariWeb"]),
+    ],
+    swiftLanguageModes: [.v6]
+)

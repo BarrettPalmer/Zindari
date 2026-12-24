@@ -1,0 +1,58 @@
+# Runs the same Scripts/check.sh that people and agents run. Actions and images are pinned to exact versions.
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Standards, architecture and native tests (Linux)
+    runs-on: ubuntu-24.04
+    container: swift:6.4.4-noble@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.21.1
+      # Git refuses to read a checkout owned by another user, which is the case inside a container.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: Scripts/check.sh
+
+  macos:
+    name: Native, WebAssembly, reproducibility and browser tests (macOS)
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      WASM_SDK_CHECKSUM: 01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.21.1
+      - name: Install Swift
+        run: |
+          release="swift-$(cat .swift-version)-RELEASE"
+          base="https://download.swift.org/$(echo "$release" | tr '[:upper:]' '[:lower:]')"
+          curl -fsSL "$base/xcode/$release/$release-osx.pkg" -o "$RUNNER_TEMP/swift.pkg"
+          pkgutil --check-signature "$RUNNER_TEMP/swift.pkg" | grep -q 'Swift Open Source'
+          installer -pkg "$RUNNER_TEMP/swift.pkg" -target CurrentUserHomeDirectory
+          source Scripts/toolchain.sh
+          swift sdk install "$base/wasm-sdk/$release/${release}_wasm.artifactbundle.tar.gz" --checksum "$WASM_SDK_CHECKSUM"
+      - name: Install browsers
+        working-directory: Tests/Browser
+        run: |
+          npx --yes pnpm@10.24.0 install --frozen-lockfile --ignore-workspace
+          node_modules/.bin/playwright install chrome firefox webkit
+      - run: Scripts/check.sh --web
+      - run: Scripts/check-clean-build.sh

@@ -1,0 +1,55 @@
+// Zindari's internal browser runtime. Applications never import or edit these files.
+import { CrashReporter } from "./crash-reporter.js";
+import { DOMHost, EventKind } from "./dom-host.js";
+import { makeWASI } from "./wasi.js";
+
+function sendText(exports, id, text) {
+  const bytes = new TextEncoder().encode(text);
+  const address = exports.zindari_allocate(bytes.length);
+  if (address === 0) throw new Error("out of memory");
+  new Uint8Array(exports.memory.buffer, address, bytes.length).set(bytes);
+  exports.zindari_input(id, address, bytes.length);
+}
+
+async function load(url, root, reporter) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} returned status ${response.status}`);
+  const module = await WebAssembly.compileStreaming(response);
+  let exports;
+  const host = new DOMHost(root, {
+    press: (id) => reporter.guard("while handling a press", () => exports.zindari_dispatch(id, EventKind.press)),
+    input: (id, text) => reporter.guard("while handling input", () => sendText(exports, id, text)),
+  });
+  const textAt = (address, length) => new TextDecoder().decode(new Uint8Array(exports.memory.buffer, address, length));
+  const instance = await WebAssembly.instantiate(module, {
+    zindari: {
+      commit: (address, length) => host.apply(exports.memory.buffer, address, length),
+      report: (address, length) => reporter.note(textAt(address, length)),
+    },
+    wasi_snapshot_preview1: makeWASI(module, () => exports.memory, (text) => reporter.noteOutput(text)),
+  });
+  exports = instance.exports;
+  return { host, exports };
+}
+
+export async function start(url, root) {
+  const reporter = new CrashReporter(root);
+  let application;
+  try {
+    application = await load(url, root, reporter);
+  } catch (error) {
+    reporter.report("while loading", error);
+    return undefined;
+  }
+  const { host, exports } = application;
+  const begin = performance.now();
+  reporter.guard("while starting", () => {
+    exports._initialize?.();
+    exports.__main_argc_argv(0, 0);
+  });
+  const resources = () => ({ ...host.resources, memoryBytes: exports.memory.buffer.byteLength });
+  return { stats: host.stats, resources, mountMilliseconds: performance.now() - begin };
+}
+
+const root = document.querySelector("[data-zindari-app]");
+if (root) globalThis.zindari = await start(root.dataset.zindariApp, root);

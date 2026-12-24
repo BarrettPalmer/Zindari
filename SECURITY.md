@@ -1,0 +1,29 @@
+# Security
+
+## Reporting
+
+Report vulnerabilities privately to the repository owner, never in an issue.
+
+## In place
+
+| Measure | Enforcement |
+|---|---|
+| Text is written with `textContent` only | Architecture check and browser test |
+| No `eval` or HTML parsing in the runtime | Architecture check |
+| Content security policy in the page template; inline scripts are blocked | Browser tests fail on reported violations |
+| Swift 6 data-race checking | Compiler |
+| No third-party runtime packages | [DEPENDENCIES.md](DEPENDENCIES.md) |
+
+The page policy allows `wasm-unsafe-eval`, which is needed to compile WebAssembly. It does not allow
+JavaScript `eval`. A policy in a `<meta>` tag cannot set `frame-ancestors`; deployments must send that header.
+
+## Required of future work
+
+- Client and server are separate targets, and a build check proves the client contains no server module.
+- Everything in a Wasm file is public. Never put a secret in client code.
+- The server validates all input, whatever the client did.
+- Cookies default to `HttpOnly`, `Secure` and `SameSite=Lax`. State-changing cookie-authenticated requests
+  need CSRF protection.
+- Untrusted HTML needs an explicitly named type and a vetted sanitizer.
+- Cryptography comes from swift-crypto or the platform.
+- Logs never contain secrets or full request bodies by default.

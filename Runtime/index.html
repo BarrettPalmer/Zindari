@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <title>Zindari</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./zindari.css">
+    <script type="module" src="./zindari-runtime.js"></script>
+  </head>
+  <body>
+    <main data-zindari-app="./app.wasm"></main>
+  </body>
+</html>
