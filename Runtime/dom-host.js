@@ -1,8 +1,8 @@
 // Decodes the command format defined in Sources/ZindariWeb/CommandBuffer.swift, and owns the DOM and its events.
 
-const FORMAT_VERSION = 2;
+const FORMAT_VERSION = 3;
 export const EventKind = { press: 1, input: 2 };
-const Opcode = { create: 1, setText: 2, append: 3, listen: 4, remove: 5, insertBefore: 6, setLabel: 7 };
+const Opcode = { create: 1, setText: 2, append: 3, listen: 4, remove: 5, insertBefore: 6, setLabel: 7, setAddress: 8 };
 
 const heading = (level) => () => document.createElement(`h${level}`);
 const withClass = (tag, name) => () => {
@@ -26,6 +26,7 @@ const factories = {
     input.type = "text";
     return input;
   },
+  13: () => document.createElement("a"),
 };
 
 export class DOMHost {
@@ -89,11 +90,11 @@ export class DOMHost {
         this.#register(id, factories[view.getUint8(offset)]());
         return offset + 1;
       case Opcode.setText:
-      case Opcode.setLabel: {
+      case Opcode.setLabel:
+      case Opcode.setAddress: {
         const size = view.getUint32(offset, true);
         const text = this.#decoder.decode(new Uint8Array(view.buffer, view.byteOffset + offset + 4, size));
-        if (opcode === Opcode.setText) this.#setText(this.#nodes.get(id), text);
-        else this.#setLabel(this.#nodes.get(id), text);
+        this.#change(opcode, this.#nodes.get(id), text);
         return offset + 4 + size;
       }
       case Opcode.append:
@@ -116,6 +117,13 @@ export class DOMHost {
   #register(id, node) {
     this.#nodes.set(id, node);
     this.#ids.set(node, id);
+  }
+
+  #change(opcode, node, text) {
+    if (opcode === Opcode.setText) return this.#setText(node, text);
+    if (opcode === Opcode.setLabel) return this.#setLabel(node, text);
+    node.setAttribute("href", text);
+    this.stats.mutations += 1;
   }
 
   #setText(node, text) {

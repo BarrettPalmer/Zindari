@@ -26,6 +26,7 @@ public indirect enum Element {
     case button(label: TextContent, action: () -> Void)
     /// An editable line of text. Typing writes to `text`, and changes to `text` appear in the field.
     case textField(label: TextContent, text: Signal<String>)
+    case link(label: TextContent, address: Address)
     case stack(StackAxis, [Element])
     case group([Element])
     /// Defers a component until it is mounted, when it receives its own scope.

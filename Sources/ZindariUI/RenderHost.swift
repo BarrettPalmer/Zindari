@@ -14,6 +14,7 @@ public enum NodeKind: Equatable, Sendable {
     case heading(HeadingLevel)
     case button
     case textField
+    case link
     case stack(StackAxis)
     /// Marks a position among siblings. Hosts show nothing for it and give it no space.
     case anchor
@@ -34,6 +35,8 @@ public protocol RenderHost: AnyObject {
     func setText(_ text: String, of node: NodeID)
     /// Describes a node that has no visible text of its own, such as a text field. Untrusted, like text.
     func setLabel(_ label: String, of node: NodeID)
+    /// Sets where a link leads.
+    func setAddress(_ address: Address, of node: NodeID)
     /// Places a node before `sibling`, or last if it is `nil`. A node that already has a place moves.
     func insert(_ node: NodeID, into parent: NodeID, before sibling: NodeID?)
     func listen(for event: EventKind, on node: NodeID)

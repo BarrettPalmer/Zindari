@@ -13,6 +13,7 @@ public final class Mounter<Host: RenderHost> {
     private let scope: Scope
     private let handlers = EventHandlers()
     private let content = Fragment()
+    private var address: Signal<Address?>?
     private var lastNodeID: UInt32 = NodeID.root.rawValue
 
     public init(host: Host, runtime: ReactiveRuntime = ReactiveRuntime()) {
@@ -32,6 +33,21 @@ public final class Mounter<Host: RenderHost> {
                 scope: scope)
         }
         host.commit()
+    }
+
+    /// Mounts an application with pages. `makeRoot` receives the current address, which is `nil` if it cannot be read.
+    public func mount<Root: Component>(at start: Address?, _ makeRoot: (Computed<Address?>) -> Root) {
+        let address = scope.signal(start)
+        self.address = address
+        mount(makeRoot(scope.computed { address.value }))
+    }
+
+    /// Shows the page at another address. Returns false if the application was mounted without one.
+    public func navigate(to destination: Address?) -> Bool {
+        guard let address else { return false }
+        scope.runtime.batch { address.value = destination }
+        host.commit()
+        return true
     }
 
     /// Runs the action registered for an event. Events for unknown nodes are ignored, because a removed
@@ -69,6 +85,10 @@ public final class Mounter<Host: RenderHost> {
             host.listen(for: .press, on: node)
         case .textField(let label, let text):
             mountTextField(label: label, text: text, at: place, scope: scope)
+        case .link(let label, let address):
+            let node = makeNode(.link, at: place)
+            bind(label, scope: scope) { [host] in host.setText($0, of: node) }
+            host.setAddress(address, of: node)
         case .stack(let axis, let children):
             let node = makeNode(.stack(axis), at: place)
             let inside = Placement(parent: node, fragment: Fragment())

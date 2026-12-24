@@ -40,8 +40,9 @@ types; methods and initializers are functions. Aim for functions of 30 lines, an
 | Module | Layer | May import |
 |---|---|---|
 | ZindariModels | shared | none |
+| ZindariRouter | shared | none |
 | ZindariSignals | shared | none |
-| ZindariUI | shared | ZindariSignals |
+| ZindariUI | shared | ZindariRouter, ZindariSignals |
 | ZindariWeb | client | ZindariUI, CZindariWebBridge |
 | CZindariWebBridge | bridge | none |
 
@@ -61,6 +62,7 @@ row may list:
 |---|---|---|
 | Model | ZindariModels | Converts a value to and from JSON |
 | ModelObject | ZindariModels | Describes the named fields of a model |
+| RouteParameter | ZindariRouter | Converts a value to and from one part of an address |
 | Component | ZindariUI | Describes a reusable piece of interface |
 | RenderHost | ZindariUI | Displays elements on one platform |
 

@@ -3,12 +3,15 @@ import ZindariWeb
 
 /// Exercises behaviour that needs a real browser. Each section has its own state.
 struct FixtureApp: Component {
+    let address: Computed<Address?>
+
     func body(in scope: Scope) -> Element {
         CrashSection()
         ListSection()
         InputSection()
         ModelSection()
         LoadSection()
+        PagesSection(address: address)
     }
 }
 
@@ -113,6 +116,6 @@ private struct ModelSection: Component {
 @main
 struct Main {
     static func main() {
-        WebApplication.run(FixtureApp())
+        WebApplication.run { FixtureApp(address: $0) }
     }
 }

@@ -13,6 +13,7 @@
 | 0009 | Shared models without Foundation or `Codable` | Accepted |
 | 0010 | How models are declared | Proposed |
 | 0011 | Hummingbird behind an adapter, and PostgreSQL first | Accepted |
+| 0012 | Routes as values with up to three types | Provisional |
 
 Provisional means that the validation named in the record is not finished.
 

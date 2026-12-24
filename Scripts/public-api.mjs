@@ -11,7 +11,9 @@ const record = join(root, "docs/api");
 const scratch = join(root, ".build/public-api");
 const update = process.argv.includes("--update");
 
-const modules = readdirSync(join(root, "Sources"))
+const modules = readdirSync(join(root, "Sources"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
   .filter((name) => readdirSync(join(root, "Sources", name)).some((file) => file.endsWith(".swift")));
 
 // An incremental build writes graphs only for modules it recompiles. If one is missing, start from nothing.

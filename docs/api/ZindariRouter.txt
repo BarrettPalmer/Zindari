@@ -1,0 +1,19 @@
+Address  |  struct Address
+Address.init(parsing:)  |  init?(parsing path: String)
+Address.init(segments:)  |  init(segments: [String])
+Address.path  |  var path: String { get }
+Address.segments  |  let segments: [String]
+Route  |  struct Route<Values>
+Route.address()  |  func address() -> Address
+Route.address(_:)  |  func address(_ value: Values) -> Address
+Route.address(_:_:)  |  func address<First, Second>(_ first: First, _ second: Second) -> Address where Values == (First, Second)
+Route.address(_:_:_:)  |  func address<First, Second, Third>(_ first: First, _ second: Second, _ third: Third) -> Address where Values == (First, Second, Third)
+Route.init(_:)  |  init(_ pattern: String)
+Route.init(_:_:)  |  init(_ pattern: String, _ type: Values.Type)
+Route.init(_:_:_:)  |  init<First, Second>(_ pattern: String, _ first: First.Type, _ second: Second.Type) where Values == (First, Second), First : RouteParameter, Second : RouteParameter
+Route.init(_:_:_:_:)  |  init<First, Second, Third>(_ pattern: String, _ first: First.Type, _ second: Second.Type, _ third: Third.Type) where Values == (First, Second, Third), First : RouteParameter, Second : RouteParameter, Third : RouteParameter
+Route.pattern  |  let pattern: String
+Route.values(in:)  |  func values(in address: Address) -> Values?
+RouteParameter  |  protocol RouteParameter : Sendable
+RouteParameter.init(routeText:)  |  init?(routeText: String)
+RouteParameter.routeText  |  var routeText: String { get }

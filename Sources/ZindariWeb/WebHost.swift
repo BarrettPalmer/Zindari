@@ -21,6 +21,10 @@ final class WebHost: RenderHost {
         commands.setLabel(label, of: node)
     }
 
+    func setAddress(_ address: Address, of node: NodeID) {
+        commands.setAddress(address, of: node)
+    }
+
     func insert(_ node: NodeID, into parent: NodeID, before sibling: NodeID?) {
         commands.insert(node, into: parent, before: sibling)
     }

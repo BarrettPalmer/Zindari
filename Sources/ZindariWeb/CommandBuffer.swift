@@ -6,7 +6,7 @@ import ZindariUI
 /// `Runtime/zindari-runtime.js` decodes this format. Change both together and raise `formatVersion`.
 /// Integers are little endian.
 struct CommandBuffer {
-    static let formatVersion: UInt8 = 2
+    static let formatVersion: UInt8 = 3
 
     private enum Opcode: UInt8 {
         case create = 1
@@ -16,6 +16,7 @@ struct CommandBuffer {
         case remove = 5
         case insertBefore = 6
         case setLabel = 7
+        case setAddress = 8
     }
 
     private(set) var bytes: [UInt8] = [formatVersion]
@@ -40,6 +41,11 @@ struct CommandBuffer {
     mutating func setLabel(_ label: String, of node: NodeID) {
         begin(.setLabel, node)
         write(label)
+    }
+
+    mutating func setAddress(_ address: Address, of node: NodeID) {
+        begin(.setAddress, node)
+        write(address.path)
     }
 
     mutating func insert(_ node: NodeID, into parent: NodeID, before sibling: NodeID?) {
@@ -83,6 +89,7 @@ struct CommandBuffer {
         case .stack(.horizontal): 10
         case .anchor: 11
         case .textField: 12
+        case .link: 13
         }
     }
 }

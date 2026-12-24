@@ -1,3 +1,4 @@
+@_exported import ZindariRouter
 @_exported import ZindariSignals
 
 /// A reusable piece of user interface.

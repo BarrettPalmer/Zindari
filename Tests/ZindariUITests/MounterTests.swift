@@ -8,6 +8,9 @@ private final class RecordingHost: RenderHost {
     func create(_ node: NodeID, kind: NodeKind) { operations.append("create \(node.rawValue) \(kind)") }
     func setText(_ text: String, of node: NodeID) { operations.append("text \(node.rawValue) \(text)") }
     func setLabel(_ label: String, of node: NodeID) { operations.append("label \(node.rawValue) \(label)") }
+    func setAddress(_ address: Address, of node: NodeID) {
+        operations.append("address \(node.rawValue) \(address.path)")
+    }
     func insert(_ node: NodeID, into parent: NodeID, before sibling: NodeID?) {
         guard let sibling else {
             return operations.append("append \(node.rawValue) to \(parent.rawValue)")

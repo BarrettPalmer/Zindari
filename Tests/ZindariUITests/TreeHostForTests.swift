@@ -4,6 +4,7 @@ import ZindariUI
 final class TreeHost: RenderHost {
     private(set) var children: [NodeID: [NodeID]] = [.root: []]
     private(set) var text: [NodeID: String] = [:]
+    private(set) var addresses: [NodeID: Address] = [:]
     private(set) var inserted = 0
     private(set) var created = 0
     private var parents: [NodeID: NodeID] = [:]
@@ -31,6 +32,7 @@ final class TreeHost: RenderHost {
 
     func setText(_ line: String, of node: NodeID) { text[node] = line }
     func setLabel(_ label: String, of node: NodeID) {}
+    func setAddress(_ address: Address, of node: NodeID) { addresses[node] = address }
     func listen(for event: EventKind, on node: NodeID) {}
     func commit() {}
 

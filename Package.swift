@@ -6,14 +6,16 @@ let package = Package(
     platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
         .library(name: "ZindariModels", targets: ["ZindariModels"]),
+        .library(name: "ZindariRouter", targets: ["ZindariRouter"]),
         .library(name: "ZindariSignals", targets: ["ZindariSignals"]),
         .library(name: "ZindariUI", targets: ["ZindariUI"]),
         .library(name: "ZindariWeb", targets: ["ZindariWeb"]),
     ],
     targets: [
         .target(name: "ZindariModels"),
+        .target(name: "ZindariRouter"),
         .target(name: "ZindariSignals"),
-        .target(name: "ZindariUI", dependencies: ["ZindariSignals"]),
+        .target(name: "ZindariUI", dependencies: ["ZindariRouter", "ZindariSignals"]),
         .target(name: "CZindariWebBridge"),
         .target(
             name: "ZindariWeb",
@@ -23,6 +25,7 @@ let package = Package(
             ]
         ),
         .testTarget(name: "ZindariModelsTests", dependencies: ["ZindariModels"]),
+        .testTarget(name: "ZindariRouterTests", dependencies: ["ZindariRouter"]),
         .testTarget(name: "ZindariSignalsTests", dependencies: ["ZindariSignals"]),
         .testTarget(name: "ZindariUITests", dependencies: ["ZindariUI"]),
         .testTarget(name: "ZindariWebTests", dependencies: ["ZindariWeb"]),

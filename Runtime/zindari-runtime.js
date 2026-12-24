@@ -1,14 +1,16 @@
 // Zindari's internal browser runtime. Applications never import or edit these files.
 import { CrashReporter } from "./crash-reporter.js";
 import { DOMHost, EventKind } from "./dom-host.js";
+import { connectNavigation } from "./navigation.js";
 import { makeWASI } from "./wasi.js";
 
-function sendText(exports, id, text) {
+// The function that receives the address frees the memory.
+function copyText(exports, text) {
   const bytes = new TextEncoder().encode(text);
   const address = exports.zindari_allocate(bytes.length);
   if (address === 0) throw new Error("out of memory");
   new Uint8Array(exports.memory.buffer, address, bytes.length).set(bytes);
-  exports.zindari_input(id, address, bytes.length);
+  return [address, bytes.length];
 }
 
 async function load(url, root, reporter) {
@@ -18,7 +20,7 @@ async function load(url, root, reporter) {
   let exports;
   const host = new DOMHost(root, {
     press: (id) => reporter.guard("while handling a press", () => exports.zindari_dispatch(id, EventKind.press)),
-    input: (id, text) => reporter.guard("while handling input", () => sendText(exports, id, text)),
+    input: (id, text) => reporter.guard("while handling input", () => exports.zindari_input(id, ...copyText(exports, text))),
   });
   const textAt = (address, length) => new TextDecoder().decode(new Uint8Array(exports.memory.buffer, address, length));
   const instance = await WebAssembly.instantiate(module, {
@@ -45,8 +47,11 @@ export async function start(url, root) {
   const begin = performance.now();
   reporter.guard("while starting", () => {
     exports._initialize?.();
+    exports.zindari_navigate(...copyText(exports, location.pathname));
     exports.__main_argc_argv(0, 0);
   });
+  connectNavigation(root, (path) =>
+    reporter.guard("while showing a page", () => exports.zindari_navigate(...copyText(exports, path)) === 1));
   const resources = () => ({ ...host.resources, memoryBytes: exports.memory.buffer.byteLength });
   return { stats: host.stats, resources, mountMilliseconds: performance.now() - begin };
 }

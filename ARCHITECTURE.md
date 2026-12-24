@@ -2,13 +2,14 @@
 
 ```
 ZindariSignals          reactive engine; imports nothing
+ZindariRouter           addresses and routes; imports nothing
      ▲
 ZindariUI               components, elements, Mounter, RenderHost protocol
      ▲
 ZindariWeb              encodes render operations for the browser
-     │  CZindariWebBridge   one imported and one exported C function
+     │  CZindariWebBridge   the C functions between Swift and JavaScript
      ▼
-Runtime/                 decodes operations, owns the DOM and events, reports crashes
+Runtime/                 decodes operations, owns the DOM, events and history, reports crashes
 
 ZindariModels           JSON models for client and server; imports nothing
 ```
@@ -42,9 +43,9 @@ Created only when code needs them. The proposed list was evaluated as follows:
 | Proposed | Verdict |
 |---|---|
 | ZindariCore | Not needed; it would have no clear responsibility |
-| ZindariSignals, ZindariUI, ZindariWeb, ZindariModels | Exist |
+| ZindariSignals, ZindariRouter, ZindariUI, ZindariWeb, ZindariModels | Exist |
 | ZindariState | Start inside ZindariSignals; split only if stores need their own dependencies |
-| ZindariRouter, ZindariServer, ZindariNetworking, ZindariCLI, ZindariBuild | Phase 3–4 |
+| ZindariServer, ZindariNetworking, ZindariCLI, ZindariBuild | Phase 3–4 |
 | ZindariMacros | Only when a macro removes real boilerplate; adds swift-syntax |
 | ZindariStorage, ZindariSecurity | Part of ZindariServer until a second consumer exists |
 | ZindariDevTools | After the development server |

@@ -17,6 +17,37 @@ Everything is unstable before 1.0. Changes to this list must be deliberate and r
 | `runtime.onFailure`, `runtime.fail(_:)` | Report a programming error, then stop the program |
 | `ReactiveError.runawayEffects(limit:)` | Reported when effects never settle |
 
+## ZindariRouter
+
+| API | Behaviour |
+|---|---|
+| `Route(_:)`, up to three value types | The form of an address. A pattern that does not fit its types stops the program |
+| `route.address(…)` | Builds an address. Missing or wrong values do not compile |
+| `route.values(in:)` | The values of an address, or `nil` if it belongs to another route |
+| `Address(segments:)`, `Address(parsing:)`, `.path` | Escapes any text safely; rejects unclear paths |
+| `RouteParameter` | A value that can be part of an address. `String`, `Int` and `Int64` conform |
+
+```swift
+let home = Route("/")
+let order = Route("/orders/{id}", Int64.self)
+
+struct Shop: Component {
+    let address: Computed<Address?>
+
+    func body(in scope: Scope) -> Element {
+        Link("Order 42", to: order.address(42))
+        Pages(at: address, [
+            Page(home) { Text("Welcome") },
+            Page(order) { id in Text("Order \(id)") },
+        ]) {
+            Text("Not found")
+        }
+    }
+}
+
+WebApplication.run { Shop(address: $0) }
+```
+
 ## ZindariUI
 
 | API | Behaviour |
@@ -26,15 +57,18 @@ Everything is unstable before 1.0. Changes to this list must be deliberate and r
 | `TextField(_:text:)` | Editable line of text, bound to a `Signal<String>` in both directions |
 | `Show(when:content:otherwise:)` | Creates content when the condition becomes true and removes it, with its state, when false |
 | `ForEach(_:id:content:)` | One row per item. The row receives a `Computed` item and keeps its state while its identifier stays |
+| `Link(_:to:)` | Leads to an address of the application |
+| `Pages(at:_:otherwise:)`, `Page(_:content:)` | Shows the first page whose route fits. A new address starts its page again |
 | `KeyedElement`, `Element.dynamic` | The primitive behind both |
 | `ElementBuilder` | Supports nested components and `for`. Rejects `if` and `switch` at compile time |
 | `Element`, `TextContent`, `TextRole`, `StackAxis`, `HeadingLevel` | Interface description for renderers |
-| `RenderHost`, `Mounter`, `NodeID`, `NodeKind`, `EventKind` | For renderer authors. `append` was replaced by `insert(_:into:before:)` |
+| `RenderHost`, `Mounter`, `NodeID`, `NodeKind`, `EventKind` | For renderer authors. `append` was replaced by `insert(_:into:before:)`, and `setAddress(_:of:)` was added |
 
 ## ZindariWeb
 
-`WebApplication.run(_:)` mounts a component in the page. It is available only when compiling for WebAssembly.
-`dispatchFromBrowser` and `inputFromBrowser` are public for linkage only; do not call them.
+`WebApplication.run(_:)` mounts a component in the page. With a closure, it also passes the current address, and links
+show their page without loading a document. It is available only when compiling for WebAssembly.
+`dispatchFromBrowser`, `inputFromBrowser` and `navigateFromBrowser` are public for linkage only; do not call them.
 
 ## ZindariModels
 

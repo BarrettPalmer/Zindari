@@ -1,3 +1,8 @@
+Address  |  struct Address
+Address.init(parsing:)  |  init?(parsing path: String)
+Address.init(segments:)  |  init(segments: [String])
+Address.path  |  var path: String { get }
+Address.segments  |  let segments: [String]
 Button  |  struct Button
 Button.body(in:)  |  func body(in scope: Scope) -> Element
 Button.init(_:action:)  |  init(_ label: String, action: @escaping () -> Void)
@@ -12,6 +17,7 @@ Element.button(label:action:)  |  case button(label: TextContent, action: () -> 
 Element.component(_:)  |  case component((Scope) -> Element)
 Element.dynamic(_:)  |  case dynamic(() -> [KeyedElement])
 Element.group(_:)  |  case group([Element])
+Element.link(label:address:)  |  case link(label: TextContent, address: Address)
 Element.stack(_:_:)  |  case stack(StackAxis, [Element])
 Element.text(_:_:)  |  case text(TextRole, TextContent)
 Element.textField(label:text:)  |  case textField(label: TextContent, text: Signal<String>)
@@ -47,11 +53,17 @@ KeyedElement  |  struct KeyedElement
 KeyedElement.init(key:makeBody:)  |  init(key: Int, makeBody: @escaping (Scope) -> Element)
 KeyedElement.key  |  let key: Int
 KeyedElement.makeBody  |  let makeBody: (Scope) -> Element
+Link  |  struct Link
+Link.body(in:)  |  func body(in scope: Scope) -> Element
+Link.init(_:to:)  |  init(_ label: String, to address: Address)
+Link.init(to:label:)  |  init(to address: Address, label: @escaping () -> String)
 Mounter  |  final class Mounter<Host> where Host : RenderHost
 Mounter.dispatch(_:to:)  |  func dispatch(_ event: EventKind, to node: NodeID)
 Mounter.dispatchInput(_:to:)  |  func dispatchInput(_ text: String, to node: NodeID)
 Mounter.init(host:runtime:)  |  init(host: Host, runtime: ReactiveRuntime = ReactiveRuntime())
 Mounter.mount(_:)  |  func mount<Root>(_ root: Root) where Root : Component
+Mounter.mount(at:_:)  |  func mount<Root>(at start: Address?, _ makeRoot: (Computed<Address?>) -> Root) where Root : Component
+Mounter.navigate(to:)  |  func navigate(to destination: Address?) -> Bool
 Mounter.onError(_:)  |  func onError(_ handler: @escaping (any Error) -> Void)
 Mounter.unmount()  |  func unmount()
 NodeID  |  struct NodeID
@@ -62,9 +74,15 @@ NodeKind  |  enum NodeKind
 NodeKind.anchor  |  case anchor
 NodeKind.button  |  case button
 NodeKind.heading(_:)  |  case heading(HeadingLevel)
+NodeKind.link  |  case link
 NodeKind.stack(_:)  |  case stack(StackAxis)
 NodeKind.text  |  case text
 NodeKind.textField  |  case textField
+Page  |  struct Page
+Page.init(_:content:)  |  init<Values>(_ route: Route<Values>, @ElementBuilder content: @escaping (Values) -> Element)
+Pages  |  struct Pages
+Pages.body(in:)  |  func body(in scope: Scope) -> Element
+Pages.init(at:_:otherwise:)  |  init(at address: Computed<Address?>, _ pages: [Page], @ElementBuilder otherwise alternative: @escaping () -> Element)
 ReactiveError  |  enum ReactiveError
 ReactiveError.runawayEffects(limit:)  |  case runawayEffects(limit: Int)
 ReactiveMetrics  |  struct ReactiveMetrics
@@ -87,8 +105,23 @@ RenderHost.create(_:kind:)  |  func create(_ node: NodeID, kind: NodeKind)
 RenderHost.insert(_:into:before:)  |  func insert(_ node: NodeID, into parent: NodeID, before sibling: NodeID?)
 RenderHost.listen(for:on:)  |  func listen(for event: EventKind, on node: NodeID)
 RenderHost.remove(_:)  |  func remove(_ node: NodeID)
+RenderHost.setAddress(_:of:)  |  func setAddress(_ address: Address, of node: NodeID)
 RenderHost.setLabel(_:of:)  |  func setLabel(_ label: String, of node: NodeID)
 RenderHost.setText(_:of:)  |  func setText(_ text: String, of node: NodeID)
+Route  |  struct Route<Values>
+Route.address()  |  func address() -> Address
+Route.address(_:)  |  func address(_ value: Values) -> Address
+Route.address(_:_:)  |  func address<First, Second>(_ first: First, _ second: Second) -> Address where Values == (First, Second)
+Route.address(_:_:_:)  |  func address<First, Second, Third>(_ first: First, _ second: Second, _ third: Third) -> Address where Values == (First, Second, Third)
+Route.init(_:)  |  init(_ pattern: String)
+Route.init(_:_:)  |  init(_ pattern: String, _ type: Values.Type)
+Route.init(_:_:_:)  |  init<First, Second>(_ pattern: String, _ first: First.Type, _ second: Second.Type) where Values == (First, Second), First : RouteParameter, Second : RouteParameter
+Route.init(_:_:_:_:)  |  init<First, Second, Third>(_ pattern: String, _ first: First.Type, _ second: Second.Type, _ third: Third.Type) where Values == (First, Second, Third), First : RouteParameter, Second : RouteParameter, Third : RouteParameter
+Route.pattern  |  let pattern: String
+Route.values(in:)  |  func values(in address: Address) -> Values?
+RouteParameter  |  protocol RouteParameter : Sendable
+RouteParameter.init(routeText:)  |  init?(routeText: String)
+RouteParameter.routeText  |  var routeText: String { get }
 Scope  |  final class Scope
 Scope.computed(_:)  |  func computed<Value>(_ compute: @escaping () -> Value) -> Computed<Value> where Value : Equatable
 Scope.computed(isEqual:_:)  |  func computed<Value>(isEqual: @escaping (Value, Value) -> Bool, _ compute: @escaping () -> Value) -> Computed<Value>
