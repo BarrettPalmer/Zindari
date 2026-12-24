@@ -19,6 +19,7 @@ Start with `ARCHITECTURAL_RECOMMENDATIONS.md`.
 | `BUILD_SYSTEM_ANALYSIS.md` | Builds, discovery, hot reload |
 | `NATIVE_PLATFORM_ANALYSIS.md` | How could native rendering work? |
 | `PERFORMANCE_ANALYSIS.md` | What did we measure? |
+| `HYDRATION_PROTOTYPE.md` | Can the browser take over HTML from the server? |
 | `KNOWN_LIMITATIONS.md` | What is unproven or blocked? |
 | `RESEARCH_SOURCES.md` | Versions, commits, links |
 

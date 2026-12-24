@@ -21,7 +21,10 @@ There are no third-party Swift packages.
 | SwiftLint, SwiftFormat | `swift format` ships with the toolchain | A needed rule is missing |
 | Vite | A static build is enough today | Development server work starts |
 
-Undecided: Hummingbird or Vapor. See [SERVER_ARCHITECTURE.md](SERVER_ARCHITECTURE.md).
+## Approved, not added yet
+
+Hummingbird 2 (Apache-2.0), for the server adapter only. It is added with its first use, and complete entries for it and
+its packages are written then. See [SERVER_ARCHITECTURE.md](SERVER_ARCHITECTURE.md).
 
 ## Adding one
 

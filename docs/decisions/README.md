@@ -12,6 +12,7 @@
 | 0008 | Conditional content, keyed lists and text input | Accepted |
 | 0009 | Shared models without Foundation or `Codable` | Accepted |
 | 0010 | How models are declared | Proposed |
+| 0011 | Hummingbird behind an adapter, and PostgreSQL first | Accepted |
 
 Provisional means that the validation named in the record is not finished.
 

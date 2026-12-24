@@ -10,7 +10,7 @@
   ZindariModels, because `Codable` does not exist in Embedded Swift.
 - Server code lives in its own target that the client cannot import.
 
-## Foundation candidates
+## Foundation
 
 | | Hummingbird 2.29 | Vapor 5 beta |
 |---|---|---|
@@ -18,10 +18,10 @@
 | Swift tools version | 6.2 | 6.4 |
 | macOS in its manifest | 14 (availability macro) | 27 |
 
-Recommendation: prototype on Hummingbird, because requiring a beta and macOS 27 would burden every
-contributor. Decide in a record after the prototype.
+**Decided on 2026-12-24: Hummingbird, behind an adapter.** Requiring a beta and macOS 27 would burden every contributor.
+The first database adapter is PostgreSQL. Routes start as Swift values; pages discovered from folders come later.
 
 ## Open questions
 
-- Does hydration work by adopting the server's nodes? Rendering HTML with today's components works in an experiment.
+- Does hydration hold in the product? A prototype adopts the server's nodes in Chrome, Firefox and WebKit.
 - Can routes be discovered by a SwiftPM build plugin without hurting incremental builds?
