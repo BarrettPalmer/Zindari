@@ -27,20 +27,21 @@ public struct Address: Hashable, Sendable {
     }
 
     public var path: String {
-        segments.isEmpty ? "/" : segments.map { "/" + Self.encode($0) }.joined()
+        var bytes: [UInt8] = []
+        for segment in segments {
+            bytes.append(UInt8(ascii: "/"))
+            if Self.needsMark(segment) { bytes.append(UInt8(ascii: "~")) }
+            for byte in segment.utf8 { Self.encode(byte, into: &bytes) }
+        }
+        return bytes.isEmpty ? "/" : String(decoding: bytes, as: UTF8.self)
     }
 
-    private static func encode(_ segment: String) -> String {
-        let digits = Array("0123456789ABCDEF".utf8)
-        var bytes: [UInt8] = []
-        for byte in (needsMark(segment) ? "~" + segment : segment).utf8 {
-            if isPlain(byte) {
-                bytes.append(byte)
-            } else {
-                bytes += [UInt8(ascii: "%"), digits[Int(byte >> 4)], digits[Int(byte & 15)]]
-            }
+    private static func encode(_ byte: UInt8, into bytes: inout [UInt8]) {
+        guard !isPlain(byte) else { return bytes.append(byte) }
+        bytes.append(UInt8(ascii: "%"))
+        for digit in [byte >> 4, byte & 15] {
+            bytes.append(digit < 10 ? UInt8(ascii: "0") + digit : UInt8(ascii: "A") + digit - 10)
         }
-        return String(decoding: bytes, as: UTF8.self)
     }
 
     private static func decode(_ part: ArraySlice<UInt8>) -> String? {
@@ -59,14 +60,21 @@ public struct Address: Hashable, Sendable {
         let text = String(decoding: bytes, as: UTF8.self)
         guard text.utf8.elementsEqual(bytes) else { return nil }
         guard needsMark(text) else { return text }
-        return text.first == "~" ? String(text.dropFirst()) : nil
+        return bytes.first == UInt8(ascii: "~") ? String(decoding: bytes.dropFirst(), as: UTF8.self) : nil
     }
 
     /// Browsers drop empty segments, `.` and `..`, even when they are escaped. Such text gets a `~` in front, and so does
     /// text that already looks marked, which keeps every address reversible.
     private static func needsMark(_ segment: String) -> Bool {
-        let rest = segment.utf8.drop { $0 == UInt8(ascii: "~") }
-        return rest.count <= 2 && rest.allSatisfy { $0 == UInt8(ascii: ".") }
+        var dots = 0
+        for byte in segment.utf8 {
+            if byte == UInt8(ascii: ".") {
+                dots += 1
+            } else if byte != UInt8(ascii: "~") || dots > 0 {
+                return false
+            }
+        }
+        return dots <= 2
     }
 
     private static func isPlain(_ byte: UInt8) -> Bool {
