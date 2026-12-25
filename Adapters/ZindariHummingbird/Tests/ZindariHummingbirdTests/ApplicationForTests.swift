@@ -36,9 +36,13 @@ let application = ServerApplication(
             try await Task.sleep(for: .milliseconds(900))
             return Response(text: "finished")
         },
+        Handler(.post, Route("/stuck")) { _ in
+            try await Task.sleep(for: .seconds(600))
+            return Response(text: "late")
+        },
         Handler(.get, Route("/broken")) { _ in throw Failure() },
     ],
-    onError: { _, _ in })
+    timeLimit: .seconds(2), onError: { _, _ in })
 
 func bytes(of response: Response) async throws -> [UInt8] {
     var bytes: [UInt8] = []

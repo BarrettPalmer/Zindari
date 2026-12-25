@@ -9,7 +9,11 @@ import ZindariServer
 @testable import ZindariHummingbird
 
 /// Sends text to a real server and returns everything it answers until it closes the connection.
-private func exchange(_ text: String, idleTimeout: TimeAmount = .seconds(60)) async throws -> String {
+///
+/// `drip` is sent again and again, as a client does that wants to keep a connection forever.
+private func exchange(
+    _ text: String, idleTimeout: TimeAmount = .seconds(60), drip: String? = nil
+) async throws -> String {
     let server = application.makeHummingbirdApplication(host: "127.0.0.1", port: 0, idleTimeout: idleTimeout)
     return try await server.test(.live) { client in
         let port = try #require(client.port)
@@ -21,10 +25,26 @@ private func exchange(_ text: String, idleTimeout: TimeAmount = .seconds(60)) as
             }
         return try await channel.executeThenClose { inbound, outbound in
             try await outbound.write(ByteBuffer(string: text))
-            var answer = ""
-            for try await part in inbound { answer += String(buffer: part) }
-            return answer
+            return try await readAnswer(from: inbound, sending: drip, to: outbound)
         }
+    }
+}
+
+private func readAnswer(
+    from inbound: NIOAsyncChannelInboundStream<ByteBuffer>, sending drip: String?,
+    to outbound: NIOAsyncChannelOutboundWriter<ByteBuffer>
+) async throws -> String {
+    try await withThrowingTaskGroup(of: Void.self) { group in
+        group.addTask {
+            while let drip {
+                try await Task.sleep(for: .milliseconds(50))
+                try await outbound.write(ByteBuffer(string: drip))
+            }
+        }
+        defer { group.cancelAll() }
+        var answer = ""
+        for try await part in inbound { answer += String(buffer: part) }
+        return answer
     }
 }
 
@@ -101,6 +121,22 @@ private func exchange(_ text: String, idleTimeout: TimeAmount = .seconds(60)) as
         let begin = clock.now
         let answer = try await exchange(start, idleTimeout: .milliseconds(300))
         #expect(!answer.contains(" 201 "))
+        #expect(clock.now - begin < .seconds(10))
+    }
+
+    /// `/echo` reads the content, `/stuck` does not.
+    @Test(.timeLimit(.minutes(1)), arguments: ["/echo", "/stuck"])
+    func aClientThatSendsVerySlowlyIsStopped(target: String) async throws {
+        let clock = ContinuousClock()
+        let begin = clock.now
+        do {
+            let answer = try await exchange(
+                "POST \(target) HTTP/1.1\r\nHost: a\r\nContent-Length: 90000\r\n\r\n",
+                idleTimeout: .seconds(20), drip: "x")
+            #expect(answer.contains(" 503 "))
+        } catch is IOError {
+            // The client was still sending when the server closed, so the system may drop the answer.
+        }
         #expect(clock.now - begin < .seconds(10))
     }
 

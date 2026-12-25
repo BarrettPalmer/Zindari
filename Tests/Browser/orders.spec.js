@@ -1,15 +1,15 @@
-// The Orders example: a page that talks to a real Swift server through typed endpoints. Tests share the server's data, so
-// each one uses its own titles.
+// The Orders example: a page that talks to a real Swift server through typed endpoints. See orders-page.js.
 import { expect, test } from "@playwright/test";
+import { ask, logIn } from "./orders-page.js";
 
 const API = "**/api/orders";
 const press = (page, name) => page.getByRole("button", { name, exact: true }).click();
 const orderNamed = (page, title) => page.getByRole("button", { name: `Delete ${title}`, exact: true });
-const uniqueTitle = (info, text) => `${text} ${info.project.name} ${info.testId}-${info.repeatEachIndex}`;
 
 async function open(page, info) {
   page.failures = [];
   page.on("pageerror", (error) => page.failures.push(error.message));
+  await logIn(page, info);
   await page.goto(info.project.metadata.ordersServer);
   await expect(page.getByRole("heading", { name: "Orders" })).toBeVisible();
   // The heading comes from the server. The application starts a moment later.
@@ -23,7 +23,7 @@ async function add(page, title) {
 }
 
 test("an order travels to the server and back", async ({ page }, info) => {
-  const title = uniqueTitle(info, "<b>Tea</b> & é 👩‍👩‍👧 \"\\");
+  const title = "<b>Tea</b> & é 👩‍👩‍👧 \"\\";
   await open(page, info);
   await add(page, title);
   await expect(orderNamed(page, title)).toBeVisible();
@@ -38,7 +38,7 @@ test("an order travels to the server and back", async ({ page }, info) => {
 });
 
 test("the server's refusal is shown, and correct input works afterwards", async ({ page }, info) => {
-  const title = uniqueTitle(info, "Second try");
+  const title = "Second try";
   await open(page, info);
   await add(page, "   ");
   await expect(page.getByText("A title needs 1 to 100 characters.")).toBeVisible();
@@ -48,12 +48,12 @@ test("the server's refusal is shown, and correct input works afterwards", async 
 });
 
 test("an order that somebody else deleted gives an explanation", async ({ page }, info) => {
-  const title = uniqueTitle(info, "Shared");
+  const title = "Shared";
   await open(page, info);
   await add(page, title);
   await expect(orderNamed(page, title)).toBeVisible();
-  const { id } = (await (await page.request.get(new URL("/api/orders", page.url()).href)).json()).find((order) => order.title === title);
-  expect((await page.request.delete(new URL(`/api/orders/${id}`, page.url()).href)).ok()).toBe(true);
+  const { id } = (await (await ask(page, info, "GET", "/api/orders")).json()).find((order) => order.title === title);
+  expect((await ask(page, info, "DELETE", `/api/orders/${id}`)).ok()).toBe(true);
   await orderNamed(page, title).click();
   await expect(page.getByText("This order does not exist any more.")).toBeVisible();
 });
@@ -85,12 +85,12 @@ for (const [name, answer] of [
 }
 
 test("pressing twice creates one order", async ({ page }, info) => {
-  const title = uniqueTitle(info, "Once");
+  const title = "Once";
   await open(page, info);
   await page.getByLabel("Title").fill(title);
   await page.getByRole("button", { name: "Add order" }).evaluate((button) => { button.click(); button.click(); });
   await expect(orderNamed(page, title)).toHaveCount(1);
-  const orders = await (await page.request.get(new URL("/api/orders", page.url()).href)).json();
+  const orders = await (await ask(page, info, "GET", "/api/orders")).json();
   expect(orders.filter((order) => order.title === title)).toHaveLength(1);
 });
 
@@ -112,11 +112,11 @@ test("a slow old answer does not replace a newer one", async ({ page }, info) =>
   await expect(orderNamed(page, "Old answer")).toHaveCount(0);
 });
 
-test("a form on another website cannot create an order", async ({ page }, info) => {
-  const title = uniqueTitle(info, "Forged");
-  await open(page, info);
-  const answer = await page.request.post(new URL("/api/orders", page.url()).href, {
-    headers: { "content-type": "text/plain" }, data: JSON.stringify({ title }),
+test("content that is not marked as JSON is refused", async ({ page }, info) => {
+  await logIn(page, info);
+  const address = info.project.metadata.ordersServer;
+  const answer = await page.request.post(new URL("/api/orders", address).href, {
+    headers: { "content-type": "text/plain", origin: new URL(address).origin }, data: JSON.stringify({ title: "Tea" }),
   });
   expect(answer.status()).toBe(415);
 });

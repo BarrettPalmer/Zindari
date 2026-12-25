@@ -1,7 +1,7 @@
 # Server architecture
 
-The server core and the Hummingbird adapter exist. So do typed endpoints and pages rendered on the server. Sessions
-and databases do not.
+The server core and the Hummingbird adapter exist. So do typed endpoints, rendered pages, middleware and
+sessions. Databases do not.
 
 ## What exists
 
@@ -27,12 +27,22 @@ try await application.serve(port: 8080)
   server, as everywhere in Swift.
 - `SiteFiles` serves a web build from memory, so no path can reach another file. It has no compression and no ETag, so
   browsers load files again each time.
+- `Middleware` surrounds every request, files included. The list of the application shows the order. Later steps never throw:
+  a middleware always gets a response. `request[User.self] = user` passes a value on.
+- Requests from other websites that could change something get status 403, whatever the application does. The check uses
+  `Sec-Fetch-Site`, then `Origin`. A proxy must therefore pass on the `Host` header, or its address must be in
+  `trustedOrigins`. GET handlers must never change anything, because they are not checked.
+- `Middleware.sessions(in:)` gives requests a `session`. `logIn(as:)` starts one after the application has checked the user;
+  Zindari has no password check. The store is asked only when a handler needs the user. A session has a fixed lifetime.
+- A request that takes longer than 30 seconds is cancelled and gets status 503, also when the client sends slowly. Code
+  that ignores cancellation still delays the answer. The connection closes, so a client that is
+  still sending may not see the answer. Sending the response is not limited.
 - On SIGTERM, the server finishes requests in progress and stops. Silent connections close after 60 seconds.
 
 **On a Mac**, Hummingbird 2.29 needs the Foundation of Xcode 27. With Xcode 26, the adapter does not compile.
 
-**Not there yet:** a limit for the total time of a request, which a client that sends very slowly could abuse, a limit on
-the number of connections, HTTPS, compression, and middleware. Put a proxy in front.
+**Not there yet:** a limit on the number of connections, a limit on how slowly a client may read or send headers, limits on
+login attempts, ending all sessions of a user, HTTPS and compression. Put a proxy in front.
 
 ## Intended shape
 

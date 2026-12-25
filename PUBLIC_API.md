@@ -105,7 +105,11 @@ show their page without loading a document. It is available only when compiling 
 
 | API | Behaviour |
 |---|---|
-| `ServerApplication(_:files:onError:)`, `respond(to:)` | Finds the first handler that fits, then a file, and always gives a response |
+| `ServerApplication(_:files:middleware:trustedOrigins:timeLimit:onError:)`, `respond(to:)` | Finds the first handler that fits, then a file, and always gives a response |
+| `Middleware(_:)` | A step around every request |
+| `request[Value.self]` | A value that a middleware passes on |
+| `Middleware.sessions(in:lifetime:isSecure:)`, `request.session` | Who is logged in: `user()`, `requireUser()`, `logIn(as:)`, `logOut()` |
+| `SessionStore`, `MemorySessionStore` | Where sessions are kept. Identifiers are secrets; a permanent store keeps only their hash |
 | `SiteFiles` | The files of a website, kept in memory |
 | `Handler(_:_:respond:)` | Answers one `Method` on one `Route`, with typed values |
 | `Request`, `RequestBody.collect(upTo:)` | An untrusted request; content is read with a limit |

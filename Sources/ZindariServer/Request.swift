@@ -11,6 +11,7 @@ public struct Request: Sendable {
     public let address: Address?
     public var headers: Headers
     public let body: RequestBody
+    private var values: [ObjectIdentifier: any Sendable] = [:]
 
     public init(
         _ method: Method, _ target: String, headers: Headers = Headers(), body: RequestBody = RequestBody([])
@@ -22,6 +23,12 @@ public struct Request: Sendable {
         address = Address(parsing: target)
         self.headers = headers
         self.body = body
+    }
+
+    /// A value that a middleware adds for later steps, one for each type.
+    public subscript<Value: Sendable>(type: Value.Type) -> Value? {
+        get { values[ObjectIdentifier(type)] as? Value }
+        set { values[ObjectIdentifier(type)] = newValue }
     }
 }
 

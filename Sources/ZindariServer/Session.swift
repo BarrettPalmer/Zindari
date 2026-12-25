@@ -1,0 +1,98 @@
+/// Remembers who is logged in. Identifiers are secrets: whoever has one is logged in.
+public protocol SessionStore: Sendable {
+    /// The user of a session, or `nil` if the session does not exist or its lifetime is over.
+    func user(ofSession id: String) async throws -> String?
+    func save(session id: String, user: String, lifetime: Duration) async throws
+    func remove(session id: String) async throws
+}
+
+/// Keeps sessions until the process ends. For tests, and for development with one server.
+public actor MemorySessionStore: SessionStore {
+    private var sessions: [String: (user: String, end: ContinuousClock.Instant)] = [:]
+
+    public init() {}
+
+    public func user(ofSession id: String) -> String? {
+        guard let session = sessions[id], session.end > .now else { return nil }
+        return session.user
+    }
+
+    public func save(session id: String, user: String, lifetime: Duration) {
+        sessions = sessions.filter { $0.value.end > .now }
+        sessions[id] = (user, .now + lifetime)
+    }
+
+    public func remove(session id: String) {
+        sessions[id] = nil
+    }
+}
+
+/// Who sent a request. The store is asked only when a handler wants to know.
+public actor Session {
+    enum Change {
+        case begun(id: String)
+        case ended
+    }
+
+    /// What the browser has to be told.
+    private(set) var change: Change?
+    private let store: any SessionStore
+    private let lifetime: Duration
+    private var id: String?
+    private var knownUser: String?
+    private var isLoaded = false
+
+    init(id: String?, store: any SessionStore, lifetime: Duration) {
+        self.id = id
+        self.store = store
+        self.lifetime = lifetime
+    }
+
+    /// The user that `logIn(as:)` named, or `nil` if nobody is logged in.
+    public func user() async throws -> String? {
+        if !isLoaded, let id {
+            let user = try await store.user(ofSession: id)
+            // Somebody may have logged in or out while the store was working.
+            if !isLoaded { (knownUser, isLoaded) = (user, true) }
+        }
+        return knownUser
+    }
+
+    /// The user, or status 401 if nobody is logged in. Handlers still check what this user may do.
+    public func requireUser() async throws -> String {
+        guard let user = try await user() else { throw RequestError(.unauthorized, "Please log in.") }
+        return user
+    }
+
+    /// Starts a new session. Call it only after checking who the user is, for example with a password.
+    ///
+    /// The identifier is always a new one. Otherwise somebody who knew the old one would be logged in too.
+    public func logIn(as user: String) async throws {
+        try await logOut()
+        let id = Self.makeID()
+        try await store.save(session: id, user: user, lifetime: lifetime)
+        (self.id, knownUser, change) = (id, user, .begun(id: id))
+    }
+
+    public func logOut() async throws {
+        if let id { try await store.remove(session: id) }
+        (id, knownUser, isLoaded, change) = (nil, nil, true, .ended)
+    }
+
+    /// 256 bits from the system's generator for cryptographic purposes.
+    private static func makeID() -> String {
+        var generator = SystemRandomNumberGenerator()
+        return (0..<32).map { _ in
+            let byte = UInt8.random(in: .min ... .max, using: &generator)
+            return (byte < 16 ? "0" : "") + String(byte, radix: 16)
+        }.joined()
+    }
+
+    static func isID(_ text: String) -> Bool {
+        text.utf8.count == 64
+            && text.utf8.allSatisfy {
+                (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0)
+                    || (UInt8(ascii: "a")...UInt8(ascii: "f")).contains($0)
+            }
+    }
+}

@@ -42,6 +42,8 @@ public struct RequestBody: AsyncSequence, Sendable {
             }
             bytes += part
         }
+        // A cancelled sequence just ends. Its content would look complete.
+        try Task.checkCancellation()
         return bytes
     }
 }

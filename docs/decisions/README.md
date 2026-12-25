@@ -14,6 +14,7 @@
 | 0010 | How models are declared | Proposed |
 | 0011 | Hummingbird behind an adapter, and PostgreSQL first | Accepted |
 | 0012 | Routes as values with up to three types | Provisional |
+| 0013 | Sessions, and an origin check instead of a CSRF token | Provisional |
 
 Provisional means that the validation named in the record is not finished.
 

@@ -14,15 +14,23 @@ public struct OrdersApp: Component {
     }
 
     public func body(in scope: Scope) -> Element {
-        Pages(
-            at: address,
-            [
-                Page(homePage) { OrdersPage(client: client, known: start.take()?.orders) },
-                Page(orderPage) { OrderPage(id: $0, client: client, order: start.take()?.order) },
-            ]
-        ) {
-            Heading("There is no such page")
-            Link("All orders", to: homePage.address())
+        let data = start.take()
+        let known = InitialData(data)
+        let user = scope.signal(data?.user)
+        Show(when: { user.value != nil }) {
+            Account(user: user, client: client)
+            Pages(
+                at: address,
+                [
+                    Page(homePage) { OrdersPage(client: client, known: known.take()??.orders) },
+                    Page(orderPage) { OrderPage(id: $0, client: client, order: known.take()??.order) },
+                ]
+            ) {
+                Heading("There is no such page")
+                Link("All orders", to: homePage.address())
+            }
+        } otherwise: {
+            LoginForm(user: user, client: client)
         }
     }
 }

@@ -35,9 +35,10 @@ struct Main {
 - Typed routes, links and pages with browser history.
 - Typed endpoints: one description, a Swift handler on the server and a reactive request in the browser.
 - Pages rendered on the server, which the browser takes over without rebuilding them.
+- Sessions, middleware, time limits, and protection against requests from other websites.
 - Browser rendering through WebAssembly, tested in Chrome, Firefox and WebKit.
 
-A server core exists, but it does not render pages yet. The CLI, SSR, forms and native renderers do **not** exist yet.
+The server has no database adapter yet. The CLI, forms and native renderers do **not** exist yet.
 In our benchmarks Zindari is currently slower than SolidJS.
 
 ## Try it

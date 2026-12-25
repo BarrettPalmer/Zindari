@@ -67,6 +67,7 @@ row may list:
 | Model | ZindariModels | Converts a value to and from JSON |
 | ModelObject | ZindariModels | Describes the named fields of a model |
 | RouteParameter | ZindariRouter | Converts a value to and from one part of an address |
+| SessionStore | ZindariServer | Remembers who is logged in |
 | Component | ZindariUI | Describes a reusable piece of interface |
 | RenderHost | ZindariUI | Displays elements on one platform |
 

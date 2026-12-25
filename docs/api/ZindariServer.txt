@@ -53,6 +53,11 @@ JSONValue.integer(_:)  |  case integer(Int64)
 JSONValue.null  |  case null
 JSONValue.object(_:)  |  case object(JSONObject)
 JSONValue.string(_:)  |  case string(String)
+MemorySessionStore  |  actor MemorySessionStore
+MemorySessionStore.init()  |  init()
+MemorySessionStore.remove(session:)  |  func remove(session id: String)
+MemorySessionStore.save(session:user:lifetime:)  |  func save(session id: String, user: String, lifetime: Duration)
+MemorySessionStore.user(ofSession:)  |  func user(ofSession id: String) -> String?
 Method  |  enum Method
 Method.delete  |  case delete
 Method.get  |  case get
@@ -62,6 +67,10 @@ Method.options  |  case options
 Method.patch  |  case patch
 Method.post  |  case post
 Method.put  |  case put
+Middleware  |  struct Middleware
+Middleware.Next  |  typealias Next = @Sendable (Request) async -> Response
+Middleware.init(_:)  |  init(_ respond: @escaping @Sendable (Request, Next) async throws -> Response)
+Middleware.sessions(in:lifetime:isSecure:)  |  static func sessions(in store: any SessionStore, lifetime: Duration = .seconds(14 * 24 * 60 * 60), isSecure: Bool = true) -> Middleware
 Model  |  protocol Model
 Model.init(json:)  |  init(json: JSONValue) throws(JSONError)
 Model.json  |  var json: JSONValue { get }
@@ -81,6 +90,8 @@ Request.headers  |  var headers: Headers
 Request.id  |  let id: String
 Request.init(_:_:headers:body:)  |  init(_ method: Method, _ target: String, headers: Headers = Headers(), body: RequestBody = RequestBody([]))
 Request.method  |  let method: Method
+Request.session  |  var session: Session { get throws }
+Request.subscript(_:)  |  subscript<Value>(type: Value.Type) -> Value? where Value : Sendable { get set }
 Request.target  |  let target: String
 RequestBody  |  struct RequestBody
 RequestBody.AsyncIterator  |  struct AsyncIterator
@@ -124,8 +135,17 @@ RouteParameter  |  protocol RouteParameter : Sendable
 RouteParameter.init(routeText:)  |  init?(routeText: String)
 RouteParameter.routeText  |  var routeText: String { get }
 ServerApplication  |  struct ServerApplication
-ServerApplication.init(_:files:onError:)  |  init(_ handlers: [Handler], files: SiteFiles = SiteFiles(), onError: @escaping @Sendable (any Error, Request) -> Void)
+ServerApplication.init(_:files:middleware:trustedOrigins:timeLimit:onError:)  |  init(_ handlers: [Handler], files: SiteFiles = SiteFiles(), middleware: [Middleware] = [], trustedOrigins: Set<String> = [], timeLimit: Duration = .seconds(30), onError: @escaping @Sendable (any Error, Request) -> Void)
 ServerApplication.respond(to:)  |  func respond(to request: Request) async -> Response
+Session  |  actor Session
+Session.logIn(as:)  |  func logIn(as user: String) async throws
+Session.logOut()  |  func logOut() async throws
+Session.requireUser()  |  func requireUser() async throws -> String
+Session.user()  |  func user() async throws -> String?
+SessionStore  |  protocol SessionStore : Sendable
+SessionStore.remove(session:)  |  func remove(session id: String) async throws
+SessionStore.save(session:user:lifetime:)  |  func save(session id: String, user: String, lifetime: Duration) async throws
+SessionStore.user(ofSession:)  |  func user(ofSession id: String) async throws -> String?
 SiteFiles  |  struct SiteFiles
 SiteFiles.init(_:)  |  init(_ files: [String : [UInt8]] = [:])
 Status  |  enum Status

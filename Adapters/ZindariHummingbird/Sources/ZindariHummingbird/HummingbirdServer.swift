@@ -57,6 +57,8 @@ struct HummingbirdResponder: HTTPResponder {
         let body = Hummingbird.ResponseBody { writer in
             try await response.body.write { try await writer.write(ByteBuffer(bytes: $0)) }
             try await writer.finish(nil)
+            // Hummingbird would wait for the rest of the request. An error makes it close the connection.
+            if response.headers["connection"] == "close" { throw CancellationError() }
         }
         return Hummingbird.Response(
             status: .init(code: response.status.rawValue), headers: fields, body: body)

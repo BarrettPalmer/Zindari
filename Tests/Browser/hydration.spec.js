@@ -1,5 +1,6 @@
 // The browser takes over pages that the Orders server rendered. Tests change the server's page on its way to the browser.
 import { expect, test } from "@playwright/test";
+import { ask, logIn } from "./orders-page.js";
 
 const orders = [1, 2, 3].map((id) => ({ id, title: `Order ${id}` }));
 const press = (page, name) => page.getByRole("button", { name, exact: true }).click();
@@ -18,6 +19,7 @@ async function open(page, info, change = (html) => html) {
   await page.route("**/app.wasm", async (route) => { await gate; await route.continue(); });
   await page.route("**/api/orders", (route) =>
     (route.request().method() === "GET" ? route.fulfill({ json: orders }) : route.continue()));
+  await logIn(page, info);
   const address = info.project.metadata.ordersServer;
   await page.route(address, async (route) => {
     const response = await route.fetch();
@@ -37,15 +39,16 @@ async function open(page, info, change = (html) => html) {
   };
 }
 
-// Other tests add orders to the same server at the same time. The rows are replaced by fixed ones, numbered as Swift does.
+// The user has no orders yet. This adds fixed ones, numbered as Swift does.
 function withKnownOrders(html) {
-  const list = /(<div class="zindari-vstack" data-z="\d+">).*?<!--z(\d+)--><\/div>(<!--z\d+--><\/main>)/s.exec(html);
+  const list = /(<div class="zindari-vstack" data-z="\d+">).*?<!--z(\d+)--><\/div>((?:<!--z\d+-->)+<\/main>)/s.exec(html);
   if (!list) throw new Error("The server's page has no list of orders");
   const first = Number(list[2]) + 1;
   const content = orders.map((order, index) => row(order, first + 3 * index)).join("");
-  const data = JSON.stringify({ orders, order: null });
+  const start = /(id="zindari-data">)(.*?)(<\/script>)/s;
+  const data = JSON.stringify({ ...JSON.parse(start.exec(html)[2]), orders });
   return html.replace(list[0], `${list[1]}${content}<!--z${list[2]}--></div>${list[3]}`)
-    .replace(/(id="zindari-data">).*?(<\/script>)/s, `$1${data}$2`);
+    .replace(start, (_, before, old, after) => before + data + after);
 }
 
 // Mounts the same data from nothing beside the page, and compares.
@@ -79,19 +82,19 @@ test("takes over every node and changes nothing", async ({ page }, info) => {
 test("a page can be read before the application starts, and without JavaScript", async ({ browser }, info) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  const { id } = await (await page.request.post(new URL("api/orders", info.project.metadata.ordersServer).href, {
-    data: { title: `Plain <i>${info.testId}</i> ${info.project.name}` },
-  })).json();
+  const title = "Plain <i>text</i>";
+  await logIn(page, info);
+  const { id } = await (await ask(page, info, "POST", "/api/orders", { title })).json();
   await page.goto(info.project.metadata.ordersServer);
-  await page.getByRole("link", { name: `Plain <i>${info.testId}</i> ${info.project.name}` }).click();
+  await page.getByRole("link", { name: title }).click();
   await expect(page.getByRole("heading", { name: `Order ${id}` })).toBeVisible();
   await expect(page).toHaveTitle(`Order ${id}`);
-  await expect(page.getByText(`Plain <i>${info.testId}</i>`)).toBeVisible();
+  await expect(page.getByText(title)).toBeVisible();
   await context.close();
 });
 
 test("typing and pressing before the start count, once", async ({ page }, info) => {
-  const title = `Early ${info.project.name} ${info.testId}`;
+  const title = "Early";
   let created = 0;
   page.on("request", (request) => { created += request.method() === "POST" ? 1 : 0; });
   const start = await open(page, info);
@@ -128,8 +131,8 @@ for (const [name, change] of [
   ["another link", (html) => html.replace('href="/orders/2"', 'href="/orders/9"')],
   ["another kind of node", (html) => html.replace(/<h1( data-z="\d+")>Orders<\/h1>/, "<p$1>Orders</p>")],
   ["a missing row", (html) => html.replace(/<div class="zindari-hstack"((?!<\/div>).)*Order 2.*?<\/div>/s, "")],
-  ["an extra row", (html) => html.replace(/<!--z\d+--><\/div>(?=<!--z\d+--><\/main>)/, (end) => row({ id: 9, title: "Extra" }, 900) + end)],
-  ["rows in another order", (html) => html.replace(/(<div class="zindari-hstack".*?<\/div>)(.*?)(?=<!--)/s, "$2$1")],
+  ["an extra row", (html) => html.replace(/<!--z\d+--><\/div>(?=(?:<!--z\d+-->)+<\/main>)/, (end) => row({ id: 9, title: "Extra" }, 900) + end)],
+  ["rows in another order", (html) => html.replace(/(<div class="zindari-hstack"[^>]*><a .*?<\/div>)(.*?)(?=<!--)/s, "$2$1")],
   ["added whitespace", (html) => html.replaceAll("><", ">\n  <")],
   ["removed comments", (html) => html.replace(/<!--z\d+-->/g, "")],
   ["shifted numbers", (html) => html.replace(/data-z="(\d+)"/g, (_, number) => `data-z="${Number(number) + 1}"`)],
@@ -178,6 +181,7 @@ test("nodes from the server are released like any others", async ({ page }, info
 });
 
 test("an order that does not exist is not found", async ({ page }, info) => {
+  await logIn(page, info);
   const answer = await page.goto(new URL("orders/999999", info.project.metadata.ordersServer).href);
   expect(answer.status()).toBe(404);
 });

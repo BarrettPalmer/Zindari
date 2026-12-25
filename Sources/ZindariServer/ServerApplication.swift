@@ -32,22 +32,35 @@ public struct Handler: Sendable {
 public struct ServerApplication: Sendable {
     private let handlers: [Handler]
     private let files: SiteFiles
+    private let middleware: [Middleware]
+    private let origins: OriginCheck
+    private let timeLimit: Duration
     private let onError: @Sendable (any Error, Request) -> Void
 
-    /// The first handler that fits a request answers it, and then a file. `onError` receives every error that is not a `RequestError`.
-    /// The client only learns the request's identifier.
+    /// The first handler that fits a request answers it, and then a file. `middleware` surrounds both.
+    ///
+    /// Requests from other websites that could change something are refused, except from `trustedOrigins`. A request that
+    /// takes longer than `timeLimit` is cancelled; sending the response does not count. `onError` receives every error
+    /// that is not a `RequestError`. The client only learns the request's identifier.
     public init(
-        _ handlers: [Handler], files: SiteFiles = SiteFiles(),
+        _ handlers: [Handler], files: SiteFiles = SiteFiles(), middleware: [Middleware] = [],
+        trustedOrigins: Set<String> = [], timeLimit: Duration = .seconds(30),
         onError: @escaping @Sendable (any Error, Request) -> Void
     ) {
         self.handlers = handlers
         self.files = files
+        self.middleware = middleware
+        origins = OriginCheck(trusted: trustedOrigins)
+        self.timeLimit = timeLimit
         self.onError = onError
     }
 
     public func respond(to request: Request) async -> Response {
-        var response = await answer(request)
+        var response = await answerInTime(request)
         response.headers["x-request-id"] = request.id
+        for (name, value) in Self.safeDefaults where response.headers[name] == nil {
+            response.headers[name] = value
+        }
         // Only the content decides about these. A wrong length would let one response run into the next.
         response.headers["transfer-encoding"] = nil
         response.headers["content-length"] =
@@ -59,9 +72,39 @@ public struct ServerApplication: Sendable {
         return response
     }
 
-    private func answer(_ request: Request) async -> Response {
+    /// Browsers then neither guess types, nor show the answer inside another website, nor tell other websites addresses.
+    /// A handler or middleware that sets one of these headers keeps its own value.
+    private static let safeDefaults = [
+        ("x-content-type-options", "nosniff"), ("x-frame-options", "DENY"),
+        ("referrer-policy", "same-origin"),
+        ("cross-origin-resource-policy", "same-origin"),
+    ]
+
+    private func answerInTime(_ request: Request) async -> Response {
+        await withTaskGroup(of: Response?.self) { group in
+            group.addTask { await pass(request, through: middleware[...]) }
+            group.addTask {
+                // Fails only when the answer was faster.
+                try? await Task.sleep(for: timeLimit)
+                return nil
+            }
+            let first = await group.next()
+            group.cancelAll()
+            if let first, let response = first { return response }
+            var response = Response(status: .serviceUnavailable, text: "The request took too long")
+            // The client may still be sending, as slowly as it likes.
+            response.headers["connection"] = "close"
+            return response
+        }
+    }
+
+    private func pass(_ request: Request, through steps: ArraySlice<Middleware>) async -> Response {
         do {
-            return try await findHandler(for: request)(request)
+            guard let step = steps.first else {
+                try origins.check(request)
+                return try await findHandler(for: request)(request)
+            }
+            return try await step.respond(request) { await pass($0, through: steps.dropFirst()) }
         } catch let error as RequestError {
             return Response(status: error.status, text: error.message)
         } catch let error as MethodNotAllowed {
