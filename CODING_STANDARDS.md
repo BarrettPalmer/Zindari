@@ -48,6 +48,7 @@ types; methods and initializers are functions. Aim for functions of 30 lines, an
 | ZindariWeb | client | ZindariUI, ZindariNetworking, CZindariWebBridge |
 | ZindariServer | server | ZindariModels, ZindariRouter, ZindariUI |
 | ZindariHummingbird | adapter | ZindariServer, Foundation, Hummingbird, HTTPTypes, NIOCore |
+| ZindariPostgres | adapter | ZindariServer, Foundation, Logging, NIOSSL, PostgresNIO |
 | CZindariWebBridge | bridge | none |
 
 A module may import only what its row lists. That includes Foundation and platform frameworks. Layers restrict what a

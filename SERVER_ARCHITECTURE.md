@@ -1,7 +1,8 @@
 # Server architecture
 
 The server core and the Hummingbird adapter exist. So do typed endpoints, rendered pages, middleware and
-sessions. Databases do not.
+sessions. So do a PostgreSQL adapter and
+a Linux container.
 
 ## What exists
 
@@ -38,6 +39,22 @@ try await application.serve(port: 8080)
   that ignores cancellation still delays the answer. The connection closes, so a client that is
   still sending may not see the answer. Sending the response is not limited.
 - On SIGTERM, the server finishes requests in progress and stops. Silent connections close after 60 seconds.
+
+## Databases
+
+There is no general query interface. An application declares the protocol it needs, such as `OrderStore` in
+`Examples/Orders`, and implements it with a database. Handlers know only the protocol, and one set of tests runs against the
+in-memory and the PostgreSQL implementation.
+
+- `ZindariPostgres` provides shared connections, transactions, migrations and `PostgresSessionStore`.
+- PostgreSQL stops queries after 20 seconds. The driver does not stop a query when its request is cancelled, so without
+  this limit a slow query would outlast the time limit of the request.
+- A wrong address or password stops the server when it starts.
+
+## Deployment
+
+`Examples/Orders/Dockerfile` builds the browser part and the server on Linux. The image contains no compiler, runs without
+root, and takes its settings from the environment. `compose.yaml` adds a database for trying it on one computer.
 
 **On a Mac**, Hummingbird 2.29 needs the Foundation of Xcode 27. With Xcode 26, the adapter does not compile.
 

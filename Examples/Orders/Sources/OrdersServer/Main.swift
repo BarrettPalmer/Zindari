@@ -1,22 +1,35 @@
+import Foundation
 import ZindariHummingbird
+import ZindariPostgres
 import ZindariServer
 
-/// Usage: `OrdersServer <folder with the web build> <port>`
 @main
 struct Main {
     static func main() async throws {
-        guard CommandLine.arguments.count == 3, let port = Int(CommandLine.arguments[2]) else {
-            return print("Usage: OrdersServer <folder with the web build> <port>")
+        let settings = try Settings(environment: ProcessInfo.processInfo.environment)
+        guard let address = settings.database else {
+            print("DATABASE_URL is not set, so orders are kept in memory only")
+            return try await serve(settings, orders: MemoryOrderStore(), sessions: MemorySessionStore())
         }
-        let store = MemoryOrderStore()
+        try await PostgresDatabase.connect(to: address) { database in
+            try await database.migrate([PostgresSessionStore.migration] + PostgresOrderStore.migrations)
+            try await serve(
+                settings, orders: PostgresOrderStore(database: database),
+                sessions: PostgresSessionStore(database))
+        }
+    }
+
+    /// Neither the pages nor the endpoints know which stores they use.
+    private static func serve(
+        _ settings: Settings, orders: any OrderStore, sessions: any SessionStore
+    ) async throws {
         let application = ServerApplication(
-            pageHandlers(for: store) + endpointHandlers(for: store),
-            files: try SiteFiles(contentsOf: CommandLine.arguments[1]),
-            // Without HTTPS, because this example runs on one computer.
-            middleware: [.sessions(in: MemorySessionStore(), isSecure: false)]
+            pageHandlers(for: orders) + endpointHandlers(for: orders),
+            files: try SiteFiles(contentsOf: settings.files),
+            middleware: [.sessions(in: sessions, isSecure: !settings.allowsHTTP)]
         ) { error, request in
-            print("Request \(request.id) failed: \(error)")
+            print("Request \(request.id) failed: \(String(reflecting: error))")
         }
-        try await application.serve(port: port)
+        try await application.serve(host: settings.host, port: settings.port)
     }
 }

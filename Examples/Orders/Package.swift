@@ -8,6 +8,7 @@ let package = Package(
     dependencies: [
         .package(name: "zindari", path: "../.."),
         .package(name: "zindari-hummingbird", path: "../../Adapters/ZindariHummingbird"),
+        .package(name: "zindari-postgres", path: "../../Adapters/ZindariPostgres"),
     ],
     targets: [
         .target(
@@ -28,8 +29,10 @@ let package = Package(
                 "OrdersShared",
                 .product(name: "ZindariServer", package: "zindari"),
                 .product(name: "ZindariHummingbird", package: "zindari-hummingbird"),
+                .product(name: "ZindariPostgres", package: "zindari-postgres"),
             ]
         ),
+        .testTarget(name: "OrdersServerTests", dependencies: ["OrdersServer"]),
     ],
     swiftLanguageModes: [.v6]
 )

@@ -17,6 +17,9 @@ Report vulnerabilities privately to the repository owner, never in an issue.
 | Requests from other websites cannot change anything, and safe headers are on every response; both without any setup | Server and browser tests |
 | Session identifiers have 256 random bits, change at every login, and are invisible to scripts | Server and browser tests |
 | Requests are cancelled after a time limit, and incomplete content is never taken for complete | Server and adapter tests |
+| Values never become part of a query's text; connections to a database are encrypted and checked unless the address says otherwise | Adapter tests |
+| Stored sessions contain only a hash of the identifier | Adapter tests |
+| The container runs without root and without a compiler | `Scripts/check-container.sh` |
 | A web build that contains ZindariServer fails | `Scripts/build-web.sh` |
 | Swift 6 data-race checking | Compiler |
 | No third-party packages in browser applications | [DEPENDENCIES.md](DEPENDENCIES.md) |

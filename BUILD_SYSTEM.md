@@ -8,6 +8,8 @@ Today it consists of shell scripts around SwiftPM.
 | `Scripts/check.sh` | Static checks, public API, native tests |
 | `Scripts/check.sh --static` | Static checks only; takes seconds |
 | `Scripts/check.sh --web` | Everything, then web builds, reproducibility and browser tests |
+| `Scripts/with-database.sh <command>` | Runs a command with a temporary PostgreSQL server |
+| `Scripts/check-container.sh [browser]` | Builds the example's container and tests it with a database and browsers |
 | `Scripts/check-isolation.sh` | No research material, submodules, links or undeclared dependencies |
 | `Scripts/check-standards.mjs` | [Coding standards](CODING_STANDARDS.md), including module boundaries |
 | `Scripts/test-checks.mjs` | Proves that the standards check rejects each violation |

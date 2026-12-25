@@ -36,21 +36,32 @@ struct Main {
 - Typed endpoints: one description, a Swift handler on the server and a reactive request in the browser.
 - Pages rendered on the server, which the browser takes over without rebuilding them.
 - Sessions, middleware, time limits, and protection against requests from other websites.
+- A PostgreSQL adapter with transactions, migrations and stored sessions. Application logic does not depend on it.
+- A Linux container with the server and the web files.
 - Browser rendering through WebAssembly, tested in Chrome, Firefox and WebKit.
 
-The server has no database adapter yet. The CLI, forms and native renderers do **not** exist yet.
+There is no password check, file storage or email yet, and the CLI and native renderers do **not** exist. The server
+needs a proxy in front that provides HTTPS.
 In our benchmarks Zindari is currently slower than SolidJS.
 
 ## Try it
 
 Install the swift.org toolchain named in `.swift-version` and its WebAssembly SDK from <https://www.swift.org/install>.
-macOS on Apple silicon is the only development system tested so far. Then:
+macOS on Apple silicon is the only development system tested so far. On a Mac, the server also needs Xcode 27, and the
+database tests need Docker. Then:
 
 ```sh
 Scripts/check.sh                                # standards, hooks, API, native tests
 Scripts/build-web.sh Examples/Tasks Tasks       # writes Examples/Tasks/dist/Tasks-embedded
 node Tests/Browser/server.js
 # open http://127.0.0.1:4173/Examples/Tasks/dist/Tasks-embedded/index.html
+```
+
+A complete application with a server, a database and pages rendered on the server runs with Docker alone:
+
+```sh
+docker compose --file Examples/Orders/compose.yaml up --build
+# open http://127.0.0.1:8080 and log in with any name
 ```
 
 ## Documentation

@@ -1,0 +1,7 @@
+# Only sources reach the build. Secrets and results of other builds stay outside.
+**/.build
+**/.env*
+**/.git
+**/dist
+**/node_modules
+**/test-results

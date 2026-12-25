@@ -15,7 +15,16 @@ jobs:
     name: Standards, architecture and native tests (Linux)
     runs-on: ubuntu-24.04
     container: swift:6.4.4-noble@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
-    timeout-minutes: 20
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+        env:
+          POSTGRES_USER: zindari
+          POSTGRES_PASSWORD: test
+        options: --health-cmd "pg_isready --host 127.0.0.1 --username zindari" --health-interval 1s --health-retries 60
+    env:
+      ZINDARI_TEST_DATABASE: postgres://zindari:test@postgres/zindari?sslmode=disable
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,12 +36,30 @@ jobs:
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: Scripts/check.sh
 
+  container:
+    name: Orders example in a container, with PostgreSQL and a browser (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.21.1
+      # The tests use the Google Chrome that is part of this machine.
+      - working-directory: Tests/Browser
+        run: npx --yes pnpm@10.24.0 install --frozen-lockfile --ignore-workspace
+      - run: Scripts/check-container.sh chrome-embedded
+
   macos:
     name: Native, WebAssembly, reproducibility and browser tests (macOS)
     # On a Mac, Foundation comes from Xcode. Hummingbird 2.29 needs the one in Xcode 27.
     runs-on: xcode-27
     timeout-minutes: 45
     env:
+      # These machines have no Docker. The Linux job tests the database.
+      ZINDARI_WITHOUT_DATABASE: "true"
       WASM_SDK_CHECKSUM: 01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

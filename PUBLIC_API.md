@@ -120,6 +120,17 @@ show their page without loading a document. It is available only when compiling 
 
 `ZindariHummingbird` adds `serve(host:port:)` to `ServerApplication` and `SiteFiles(contentsOf:)`. The API check does not cover adapters.
 
+`ZindariPostgres`:
+
+| API | Behaviour |
+|---|---|
+| `PostgresDatabase.connect(to:maximumConnections:queryTimeLimit:_:)` | Checks the connection, runs a closure and closes everything afterwards |
+| `database.query(_:)`, `database.transaction(_:)` | Values in a query are sent apart from its text. A transaction keeps everything or nothing |
+| `database.migrate(_:)`, `Migration(_:_:)` | Makes each change to the structure once, also when servers start together |
+| `PostgresSessionStore` | Keeps sessions; needs its `migration` |
+
+The types of PostgresNIO, such as `PostgresQuery`, are visible through it on purpose: hiding them would hide PostgreSQL.
+
 ## ZindariModels
 
 | API | Behaviour |

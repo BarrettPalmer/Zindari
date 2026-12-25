@@ -18,6 +18,7 @@ ZindariModels           JSON models for client and server; imports nothing
 ZindariServer           requests, handlers, sessions and rendered pages; imports ZindariUI, ZindariRouter and ZindariModels
      ▲
 ZindariHummingbird      runs a server application; a package of its own in Adapters/
+ZindariPostgres         PostgreSQL connections and sessions; a package of its own in Adapters/
 ```
 
 Swift modules depend only on the ones above them. The allow list is the module table in

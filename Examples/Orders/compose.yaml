@@ -1,0 +1,30 @@
+# Runs the example with a database, for this computer only: http://127.0.0.1:8080
+# Usage: docker compose --file Examples/Orders/compose.yaml up --build
+services:
+  orders:
+    build:
+      context: ../..
+      dockerfile: Examples/Orders/Dockerfile
+    environment:
+      # Neither connection leaves this computer. Elsewhere, both need encryption: leave out sslmode and ALLOW_HTTP.
+      DATABASE_URL: postgres://orders:only-for-development@database/orders?sslmode=disable
+      ALLOW_HTTP: "true"
+    ports: ["127.0.0.1:${ORDERS_PORT:-8080}:8080"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      database:
+        condition: service_healthy
+  database:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: only-for-development
+    volumes: ["database:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "orders"]
+      interval: 1s
+      retries: 60
+volumes:
+  database:

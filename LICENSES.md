@@ -21,6 +21,8 @@ A server that uses the Hummingbird adapter contains Hummingbird and packages it 
 [DEPENDENCIES.md](DEPENDENCIES.md). Apache-2.0 requires passing on license texts and notices; the exact set, including
 that of BoringSSL, is **to verify** before release.
 
+A server that uses the PostgreSQL adapter also contains postgres-nio, which is MIT and requires passing on its notice.
+
 ## Development tools
 
 Playwright is Apache-2.0 and is not distributed with Zindari.
