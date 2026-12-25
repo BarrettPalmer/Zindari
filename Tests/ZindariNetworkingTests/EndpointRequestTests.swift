@@ -119,6 +119,23 @@ private final class Network {
         #expect(request.state.isLoading)
     }
 
+    @Test func knownContentIsShownUntilNewContentArrives() {
+        let request = network.client.request(find, in: scope, initial: Item(name: "known"))
+        #expect(network.requests.isEmpty && !request.state.isLoading)
+        request.send("x")
+        #expect(request.state.isLoading && request.state.value == Item(name: "known"))
+        network.answer(0, #"{"name":"new"}"#)
+        #expect(request.state.value == Item(name: "new"))
+        scope.dispose()
+    }
+
+    @Test func anInactiveClientKeepsLoading() {
+        let request = EndpointClient.inactive.request(list, in: scope)
+        request.send()
+        #expect(request.state.isLoading)
+        scope.dispose()
+    }
+
     @Test func aResponseThatArrivesAtOnceIsAccepted() {
         let client = EndpointClient { _, deliver in
             deliver(IncomingResponse(status: 200, content: Array("[]".utf8)))

@@ -37,6 +37,8 @@ export class DOMHost {
   // The field in which an input method is composing text, and the text to show when it finishes.
   #composition = { field: undefined, text: undefined };
   #root;
+  // Set only while an application takes over a page that the server rendered.
+  hydration;
   stats = { commits: 0, dispatches: 0, mutations: 0 };
 
   constructor(root, { press, input }) {
@@ -45,6 +47,11 @@ export class DOMHost {
     this.#forward("click", EventKind.press, (id) => press(id));
     this.#forward("input", EventKind.input, (id) => input(id, this.#nodes.get(id).value));
     this.#deferDuringComposition();
+  }
+
+  // Repeats an event that came before the application could answer it.
+  replay(type, node) {
+    if (node.isConnected) node.dispatchEvent(new Event(type, { bubbles: true }));
   }
 
   #deferDuringComposition() {
@@ -87,7 +94,7 @@ export class DOMHost {
   #execute(opcode, id, view, offset) {
     switch (opcode) {
       case Opcode.create:
-        this.#register(id, factories[view.getUint8(offset)]());
+        this.#register(id, this.#makeNode(id, view.getUint8(offset)));
         return offset + 1;
       case Opcode.setText:
       case Opcode.setLabel:
@@ -114,6 +121,10 @@ export class DOMHost {
     }
   }
 
+  #makeNode(id, kind) {
+    return this.hydration?.adopt(id, kind) ?? factories[kind]();
+  }
+
   #register(id, node) {
     this.#nodes.set(id, node);
     this.#ids.set(node, id);
@@ -122,11 +133,13 @@ export class DOMHost {
   #change(opcode, node, text) {
     if (opcode === Opcode.setText) return this.#setText(node, text);
     if (opcode === Opcode.setLabel) return this.#setLabel(node, text);
+    if (this.hydration?.keepsAttribute(node, "href", text)) return;
     node.setAttribute("href", text);
     this.stats.mutations += 1;
   }
 
   #setText(node, text) {
+    if (this.hydration?.keepsText(node, text)) return;
     if (node instanceof HTMLInputElement) return this.#setFieldText(node, text);
     node.textContent = text;
     this.stats.mutations += 1;
@@ -147,6 +160,7 @@ export class DOMHost {
   }
 
   #setLabel(node, text) {
+    if (this.hydration?.keepsAttribute(node, "aria-label", text)) return;
     node.setAttribute("aria-label", text);
     node.setAttribute("placeholder", text);
     this.stats.mutations += 1;
@@ -154,8 +168,10 @@ export class DOMHost {
 
   #insert(id, parent, sibling) {
     const node = this.#nodes.get(id);
+    const place = [this.#nodes.get(parent), sibling === null ? null : this.#nodes.get(sibling)];
+    if (this.hydration) return this.hydration.insert(node, ...place);
     const focused = document.activeElement;
-    this.#nodes.get(parent).insertBefore(node, sibling === null ? null : this.#nodes.get(sibling));
+    place[0].insertBefore(node, place[1]);
     // Moving an element takes the focus away from it.
     if (focused !== document.activeElement && node.contains(focused)) focused.focus({ preventScroll: true });
     this.stats.mutations += 1;
@@ -163,8 +179,7 @@ export class DOMHost {
 
   #remove(id) {
     const node = this.#nodes.get(id);
-    const walker = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-    for (let inside = node; inside; inside = walker.nextNode()) {
+    for (const inside of this.hydration?.remove(node) ?? nodesInside(node)) {
       const insideID = this.#ids.get(inside);
       this.#nodes.delete(insideID);
       for (const listeners of Object.values(this.#listeners)) listeners.delete(insideID);
@@ -180,4 +195,10 @@ export class DOMHost {
     }
     return undefined;
   }
+}
+
+// Elements, and the text nodes or comments that mark positions.
+function* nodesInside(node) {
+  const walker = document.createTreeWalker(node);
+  for (let inside = node; inside; inside = walker.nextNode()) yield inside;
 }

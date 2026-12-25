@@ -55,6 +55,9 @@ HeadingLevel.one  |  case one
 HeadingLevel.six  |  case six
 HeadingLevel.three  |  case three
 HeadingLevel.two  |  case two
+InitialData  |  final class InitialData<Content>
+InitialData.init(_:)  |  init(_ content: Content)
+InitialData.take()  |  func take() -> Content?
 JSONError  |  enum JSONError
 JSONError.invalidSyntax(offset:)  |  case invalidSyntax(offset: Int)
 JSONError.missingField(_:)  |  case missingField(String)

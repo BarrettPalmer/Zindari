@@ -99,6 +99,8 @@ Response.headers  |  var headers: Headers
 Response.init(status:headers:body:)  |  init(status: Status = .ok, headers: Headers = Headers(), body: ResponseBody = ResponseBody([]))
 Response.init(status:json:)  |  init<Content>(status: Status = .ok, json content: Content) where Content : Model
 Response.init(status:text:)  |  init(status: Status = .ok, text: String)
+Response.init(status:title:language:at:data:page:)  |  init<Content, Root>(status: Status = .ok, title: String, language: String = "en", at address: Address?, data: Content, page: (Computed<Address?>, InitialData<Content>) -> Root) throws where Content : Model, Root : Component
+Response.init(status:title:language:data:page:)  |  init<Content, Root>(status: Status = .ok, title: String, language: String = "en", data: Content, page: (Content) -> Root) throws where Content : Model, Root : Component
 Response.status  |  var status: Status
 ResponseBody  |  struct ResponseBody
 ResponseBody.Send  |  typealias Send = ([UInt8]) async throws -> Void

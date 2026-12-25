@@ -15,10 +15,11 @@ public final class EndpointRequest<Values: Sendable, Input: Model, Output: Model
     private var runningAttempt: Int?
     private var cancelRunning: () -> Void = {}
 
-    init(_ endpoint: Endpoint<Values, Input, Output>, client: EndpointClient, scope: Scope) {
+    init(_ endpoint: Endpoint<Values, Input, Output>, client: EndpointClient, scope: Scope, initial: Output?)
+    {
         self.endpoint = endpoint
         self.client = client
-        current = scope.signal(.idle, isEqual: { _, _ in false })
+        current = scope.signal(initial.map { .loaded($0) } ?? .idle, isEqual: { _, _ in false })
         scope.onCleanup { [self] in
             isActive = false
             cancel()

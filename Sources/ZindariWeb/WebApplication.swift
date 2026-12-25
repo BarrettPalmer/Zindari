@@ -24,6 +24,36 @@
             mounter.mount(at: Address(parsing: path), makeRoot)
         }
 
+        /// Takes over a page that the server rendered with `Response(title:data:page:)`. Both sides must create the same
+        /// page from the same data; otherwise the page is repaired, which the user may see.
+        public static func run<Content: Model, Root: Component>(
+            with content: Content.Type, _ makeRoot: (Content) -> Root
+        ) {
+            makeMounter().mount(makeRoot(readData()))
+        }
+
+        /// Takes over a page of an application with several pages.
+        public static func run<Content: Model, Root: Component>(
+            with content: Content.Type, _ makeRoot: (Computed<Address?>, InitialData<Content>) -> Root
+        ) {
+            run { makeRoot($0, InitialData(readData())) }
+        }
+
+        private static func readData<Content: Model>() -> Content {
+            let size = Int(zindari_host_data_size())
+            let bytes = [UInt8](unsafeUninitializedCapacity: size) { buffer, count in
+                // The browser writes exactly `size` bytes, the capacity of this buffer.
+                if size > 0, let address = buffer.baseAddress { zindari_host_copy_data(address) }
+                count = size
+            }
+            do {
+                return try Content(json: JSONValue(parsing: bytes))
+            } catch {
+                report("the page came without the data that the application needs")
+                fatalError("Zindari: the page came without the data that the application needs")
+            }
+        }
+
         fileprivate static func navigate(to path: String) -> Bool {
             self.path = path
             return showPath?(path) ?? false

@@ -35,8 +35,9 @@ Endpoint.method  |  let method: Method
 Endpoint.route  |  let route: Route<Values>
 EndpointClient  |  struct EndpointClient
 EndpointClient.Deliver  |  typealias Deliver = (IncomingResponse?) -> Void
+EndpointClient.inactive  |  static var inactive: EndpointClient { get }
 EndpointClient.init(send:)  |  init(send: @escaping (OutgoingRequest, @escaping EndpointClient.Deliver) -> () -> Void)
-EndpointClient.request(_:in:)  |  func request<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, in scope: Scope) -> EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+EndpointClient.request(_:in:initial:)  |  func request<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, in scope: Scope, initial: Output? = nil) -> EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
 EndpointRequest  |  final class EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
 EndpointRequest.send()  |  func send()
 EndpointRequest.send(_:)  |  func send(_ input: Input)
@@ -69,6 +70,9 @@ IncomingResponse  |  struct IncomingResponse
 IncomingResponse.content  |  let content: [UInt8]
 IncomingResponse.init(status:content:)  |  init(status: Int, content: [UInt8])
 IncomingResponse.status  |  let status: Int
+InitialData  |  final class InitialData<Content>
+InitialData.init(_:)  |  init(_ content: Content)
+InitialData.take()  |  func take() -> Content?
 JSONError  |  enum JSONError
 JSONError.invalidSyntax(offset:)  |  case invalidSyntax(offset: Int)
 JSONError.missingField(_:)  |  case missingField(String)

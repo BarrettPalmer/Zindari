@@ -1,19 +1,17 @@
 import ZindariNetworking
 import ZindariUI
 
-public struct OrdersPage: Component {
-    private let client: EndpointClient
+struct OrdersPage: Component {
+    let client: EndpointClient
+    /// The orders that came with the page, if any.
+    let known: [Order]?
 
-    public init(client: EndpointClient) {
-        self.client = client
-    }
-
-    public func body(in scope: Scope) -> Element {
-        let orders = client.request(listOrders, in: scope)
+    func body(in scope: Scope) -> Element {
+        let orders = client.request(listOrders, in: scope, initial: known)
         let creation = client.request(createOrder, in: scope)
         let deletion = client.request(deleteOrder, in: scope)
         let title = scope.signal("")
-        let _ = orders.send()
+        let _ = known == nil ? orders.send() : ()
         let _ = scope.effect {
             guard case .loaded = creation.state else { return }
             title.value = ""
@@ -32,7 +30,7 @@ public struct OrdersPage: Component {
         VStack {
             ForEach({ orders.state.value ?? [] }, id: { $0.id }) { order in
                 HStack {
-                    Text { order.value.title }
+                    Link(to: orderPage.address(order.value.id)) { order.value.title }
                     Button(
                         action: { deletion.send(order.value.id) }, label: { "Delete \(order.value.title)" })
                 }
@@ -41,7 +39,7 @@ public struct OrdersPage: Component {
     }
 }
 
-private struct Problem: Component {
+struct Problem: Component {
     let failure: () -> RequestFailure?
 
     func body(in scope: Scope) -> Element {

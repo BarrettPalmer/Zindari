@@ -54,9 +54,10 @@ WebApplication.run { Shop(address: $0) }
 |---|---|---|
 | `Endpoint(_:_:request:response:)`, `Method`, `Nothing` | ZindariRouter | One operation of a server, described once for both sides |
 | `Handler(_:limit:respond:)`, `EndpointCall` | ZindariServer | Answers an endpoint. Content that does not fit is refused first |
-| `EndpointClient`, `client.request(_:in:)` | ZindariNetworking | Prepares requests; the scope cancels them |
+| `EndpointClient`, `client.request(_:in:initial:)` | ZindariNetworking | Prepares requests; the scope cancels them |
 | `request.send(…)`, `request.state` | ZindariNetworking | A newer GET replaces an older one. Other requests are never sent twice at once |
 | `RequestState`, `RequestFailure` | ZindariNetworking | Idle, loading, loaded or failed, as a reactive value |
+| `EndpointClient.inactive` | ZindariNetworking | For rendering on a server: sends nothing |
 | `EndpointClient.browser` | ZindariWeb | Sends requests to the page's own website |
 | `OutgoingRequest`, `IncomingResponse` | ZindariNetworking | For platforms and tests that provide `send` |
 
@@ -93,6 +94,9 @@ Show(when: { creation.state.isLoading }) { Text("Saving") }
 
 ## ZindariWeb
 
+`WebApplication.run(with:_:)` takes over a page that the server rendered. `InitialData.take()` in ZindariUI returns the
+page's data once, because it is old when the user comes back.
+
 `WebApplication.run(_:)` mounts a component in the page. With a closure, it also passes the current address, and links
 show their page without loading a document. It is available only when compiling for WebAssembly.
 `dispatchFromBrowser`, `inputFromBrowser`, `navigateFromBrowser` and `respondFromBrowser` are public for linkage only; do not call them.
@@ -105,6 +109,7 @@ show their page without loading a document. It is available only when compiling 
 | `SiteFiles` | The files of a website, kept in memory |
 | `Handler(_:_:respond:)` | Answers one `Method` on one `Route`, with typed values |
 | `Request`, `RequestBody.collect(upTo:)` | An untrusted request; content is read with a limit |
+| `Response(title:data:page:)`, `Response(title:at:data:page:)` | A page as HTML, with the data it shows |
 | `Response(text:)`, `Response(json:)`, `ResponseBody(_:)`, `ResponseBody(streaming:)` | Complete or streamed content |
 | `RequestError(_:_:)` | Stops a request with a status and a message for the client |
 | `Headers`, `Status` | Case-insensitive names; values cannot add another header |

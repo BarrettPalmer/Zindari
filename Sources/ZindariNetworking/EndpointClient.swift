@@ -14,12 +14,18 @@ public struct EndpointClient {
         self.send = send
     }
 
+    /// For rendering on a server: it sends nothing, so requests stay `loading`, as they are when the page starts in the
+    /// browser. Handlers load the data of a page before they render it.
+    public static var inactive: EndpointClient {
+        EndpointClient { _, _ in {} }
+    }
+
     /// Prepares requests to one endpoint. Nothing is sent until `send` is called. Disposing the scope cancels a request
-    /// that is still running.
+    /// that is still running. If there is an `initial` output, such as data that came with the page, the state starts with it.
     public func request<Values: Sendable, Input: Model, Output: Model>(
-        _ endpoint: Endpoint<Values, Input, Output>, in scope: Scope
+        _ endpoint: Endpoint<Values, Input, Output>, in scope: Scope, initial: Output? = nil
     ) -> EndpointRequest<Values, Input, Output> {
-        EndpointRequest(endpoint, client: self, scope: scope)
+        EndpointRequest(endpoint, client: self, scope: scope, initial: initial)
     }
 }
 

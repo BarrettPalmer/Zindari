@@ -14,8 +14,9 @@ Endpoint.method  |  let method: Method
 Endpoint.route  |  let route: Route<Values>
 EndpointClient  |  struct EndpointClient
 EndpointClient.Deliver  |  typealias Deliver = (IncomingResponse?) -> Void
+EndpointClient.inactive  |  static var inactive: EndpointClient { get }
 EndpointClient.init(send:)  |  init(send: @escaping (OutgoingRequest, @escaping Deliver) -> () -> Void)
-EndpointClient.request(_:in:)  |  func request<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, in scope: Scope) -> EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+EndpointClient.request(_:in:initial:)  |  func request<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, in scope: Scope, initial: Output? = nil) -> EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
 EndpointRequest  |  final class EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
 EndpointRequest.send()  |  func send()
 EndpointRequest.send(_:)  |  func send(_ input: Input)

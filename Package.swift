@@ -18,7 +18,7 @@ let package = Package(
         .target(
             name: "ZindariNetworking", dependencies: ["ZindariModels", "ZindariRouter", "ZindariSignals"]),
         .target(name: "ZindariRouter", dependencies: ["ZindariModels"]),
-        .target(name: "ZindariServer", dependencies: ["ZindariModels", "ZindariRouter"]),
+        .target(name: "ZindariServer", dependencies: ["ZindariModels", "ZindariRouter", "ZindariUI"]),
         .target(name: "ZindariSignals"),
         .target(name: "ZindariUI", dependencies: ["ZindariRouter", "ZindariSignals"]),
         .target(name: "CZindariWebBridge"),

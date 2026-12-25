@@ -1,6 +1,7 @@
 # Server architecture
 
-The server core and the Hummingbird adapter exist. So do typed endpoints. Rendering pages, sessions and databases do not.
+The server core and the Hummingbird adapter exist. So do typed endpoints and pages rendered on the server. Sessions
+and databases do not.
 
 ## What exists
 
@@ -20,9 +21,15 @@ try await application.serve(port: 8080)
 - Request content is read with a limit. Response content can be streamed.
 - Unknown addresses give 404, other methods 405 with `Allow`, and HEAD works for every GET handler.
 - A `Handler` for an `Endpoint` reads the request's JSON into a model and requires the type `application/json`.
+- `Response(title:at:data:page:)` renders a page. It needs the files of the web build at `/`. Handlers load the data first,
+  because rendering cannot wait. Components get `EndpointClient.inactive`, which sends nothing.
+- An error that an effect throws gives status 500. A programming error, such as a repeated key in a list, stops the whole
+  server, as everywhere in Swift.
 - `SiteFiles` serves a web build from memory, so no path can reach another file. It has no compression and no ETag, so
   browsers load files again each time.
 - On SIGTERM, the server finishes requests in progress and stops. Silent connections close after 60 seconds.
+
+**On a Mac**, Hummingbird 2.29 needs the Foundation of Xcode 27. With Xcode 26, the adapter does not compile.
 
 **Not there yet:** a limit for the total time of a request, which a client that sends very slowly could abuse, a limit on
 the number of connections, HTTPS, compression, and middleware. Put a proxy in front.
@@ -48,5 +55,4 @@ The first database adapter is PostgreSQL. Routes start as Swift values; pages di
 
 ## Open questions
 
-- Does hydration hold in the product? A prototype adopts the server's nodes in Chrome, Firefox and WebKit.
 - Can routes be discovered by a SwiftPM build plugin without hurting incremental builds?

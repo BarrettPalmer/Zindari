@@ -13,6 +13,7 @@ Report vulnerabilities privately to the repository owner, never in an issue.
 | Content security policy in the page template; inline scripts are blocked | Browser tests fail on reported violations |
 | Request identifiers, limited request content, hidden error details, headers that cannot be injected | Server tests |
 | Endpoints refuse content that is not `application/json`, which a form on another website cannot send unasked | Server and browser tests |
+| Text and data in rendered pages cannot become markup; pages cannot be framed and are not stored | Server and browser tests |
 | A web build that contains ZindariServer fails | `Scripts/build-web.sh` |
 | Swift 6 data-race checking | Compiler |
 | No third-party packages in browser applications | [DEPENDENCIES.md](DEPENDENCIES.md) |

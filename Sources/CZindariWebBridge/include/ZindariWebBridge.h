@@ -24,5 +24,13 @@ void zindari_host_request(
 __attribute__((import_module("zindari"), import_name("cancel")))
 void zindari_host_cancel(uint32_t request);
 
+/// Implemented by the JavaScript runtime. The size in bytes of the data that the server sent with the page.
+__attribute__((import_module("zindari"), import_name("data_size")))
+uint32_t zindari_host_data_size(void);
+
+/// Implemented by the JavaScript runtime. Writes that data to `bytes`, which must have room for all of it.
+__attribute__((import_module("zindari"), import_name("copy_data")))
+void zindari_host_copy_data(uint8_t *_Nonnull bytes);
+
 #endif
 #endif

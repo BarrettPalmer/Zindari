@@ -46,7 +46,7 @@ types; methods and initializers are functions. Aim for functions of 30 lines, an
 | ZindariUI | shared | ZindariRouter, ZindariSignals |
 | ZindariNetworking | shared | ZindariModels, ZindariRouter, ZindariSignals |
 | ZindariWeb | client | ZindariUI, ZindariNetworking, CZindariWebBridge |
-| ZindariServer | server | ZindariModels, ZindariRouter |
+| ZindariServer | server | ZindariModels, ZindariRouter, ZindariUI |
 | ZindariHummingbird | adapter | ZindariServer, Foundation, Hummingbird, HTTPTypes, NIOCore |
 | CZindariWebBridge | bridge | none |
 

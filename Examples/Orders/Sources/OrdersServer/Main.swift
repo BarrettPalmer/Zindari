@@ -14,6 +14,13 @@ private actor OrderStore {
         return order
     }
 
+    func order(_ id: Int64) throws -> Order {
+        guard let order = orders.first(where: { $0.id == id }) else {
+            throw RequestError(.notFound, "This order does not exist any more.")
+        }
+        return order
+    }
+
     func remove(_ id: Int64) -> Bool {
         let count = orders.count
         orders.removeAll { $0.id == id }
@@ -21,9 +28,22 @@ private actor OrderStore {
     }
 }
 
+private func page(title: String, for request: Request, _ data: StartData) throws -> Response {
+    try Response(title: title, at: request.address, data: data) { address, start in
+        OrdersApp(address: address, client: .inactive, start: start)
+    }
+}
+
 private func handlers(for store: OrderStore) -> [Handler] {
     [
+        Handler(.get, homePage) { request in
+            try page(title: "Orders", for: request, StartData(orders: await store.orders))
+        },
+        Handler(.get, orderPage) { request, id in
+            try page(title: "Order \(id)", for: request, StartData(order: try await store.order(id)))
+        },
         Handler(listOrders) { _ in await store.orders },
+        Handler(findOrder) { call in try await store.order(call.values) },
         Handler(createOrder) { call in
             let title = call.input.title
             guard title.contains(where: { !$0.isWhitespace }), title.count <= 100 else {

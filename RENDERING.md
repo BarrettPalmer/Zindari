@@ -65,5 +65,15 @@ decision 0007.
 
 ## Server rendering and hydration
 
-Not implemented. `Element` contains no browser types, so an HTML-writing host is plausible. Node identifiers
-are assigned in mount order and could serve hydration. Both statements are design intent, not results.
+`Response(title:data:page:)` mounts the page with a host that writes HTML. Each element carries its node number in `data-z`,
+and an anchor is a comment. The page's data follows as JSON. The browser mounts the same page from the same data, and
+`Runtime/hydration.js` looks up each new node by its number instead of creating it. Afterwards it compares the order of the
+nodes and repairs differences, so a page that differs ends up right, but the user may see it change.
+
+- Text typed before the start is kept, unless the field has another label in the browser.
+- Presses of buttons are repeated once the application runs. Presses before the runtime file has loaded are lost; links
+  work from the beginning.
+- Dates, random values and time zones differ between server and browser. Put such values into the data.
+- `globalThis.zindari.hydration` counts what was adopted and repaired. Nothing reports differences by itself yet.
+- Adopting 1,000 rows took 14% longer than creating them in the prototype. Content appears earlier; the application does
+  not start sooner.

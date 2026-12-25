@@ -12,6 +12,8 @@ async function open(page, info) {
   page.on("pageerror", (error) => page.failures.push(error.message));
   await page.goto(info.project.metadata.ordersServer);
   await expect(page.getByRole("heading", { name: "Orders" })).toBeVisible();
+  // The heading comes from the server. The application starts a moment later.
+  await page.waitForFunction(() => globalThis.zindari !== undefined);
   await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
 }
 
