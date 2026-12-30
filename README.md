@@ -39,6 +39,7 @@ struct Main {
 - Sessions, middleware, time limits, and protection against requests from other websites.
 - Login with one-time codes sent by email. An adapter for a real email provider does not exist yet.
 - A PostgreSQL adapter with transactions, migrations and stored sessions. Application logic does not depend on it.
+- Compressed web files, which browsers load again only after a change.
 - A Linux container with the server and the web files.
 - A development server that rebuilds, reloads the page and shows build errors in it.
 - Browser rendering through WebAssembly, tested in Chrome, Firefox and WebKit.

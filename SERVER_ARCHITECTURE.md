@@ -28,8 +28,9 @@ try await application.serve(port: 8080)
   error, so the answer of a proxy or another program cannot pass for one.
 - An error that an effect throws gives status 500. A programming error, such as a repeated key in a list, stops the whole
   server, as everywhere in Swift.
-- `SiteFiles` serves a web build from memory, so no path can reach another file. It has no compression and no ETag, so
-  browsers load files again each time.
+- `SiteFiles` serves a web build from memory, so no path can reach another file. `build-web.sh` writes
+  a `.gz` beside each file that it makes smaller, and browsers that accept gzip get that. Each file has an ETag, so a
+  browser asks on every visit but loads only what changed.
 - `Middleware` surrounds every request, files included. The list of the application shows the order. Later steps never throw:
   a middleware always gets a response. `request[User.self] = user` passes a value on.
 - Requests from other websites that could change something get status 403, whatever the application does. The check uses
@@ -64,7 +65,7 @@ root, and takes its settings from the environment. `compose.yaml` adds a databas
 **On a Mac**, Hummingbird 2.29 needs the Foundation of Xcode 27. With Xcode 26, the adapter does not compile.
 
 **Not there yet:** a limit on the number of connections, a limit on how slowly a client may read or send headers, limits for
-each client address, ending all sessions of a user, HTTPS and compression. Put a proxy in front. Without a limit there,
+each client address, ending all sessions of a user, HTTPS, and compression of answers from handlers. Put a proxy in front. Without a limit there,
 somebody can have codes sent to many addresses, or use up the hourly codes of one.
 
 ## Intended shape

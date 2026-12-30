@@ -23,7 +23,10 @@ for pid in $pids; do wait "$pid" || status=1; done
 
 for variant in embedded full; do
   tail -1 "$workspace/$variant-here.log"
-  cmp "Examples/Tasks/dist/Tasks-$variant/app.wasm" "$workspace/Examples/Tasks/dist/Tasks-$variant/app.wasm" \
-    || { echo "error: the $variant build is not reproducible" >&2; exit 1; }
+  dist="Examples/Tasks/dist/Tasks-$variant"
+  for file in app.wasm $(cd "$dist" && ls ./*.gz); do
+    cmp "$dist/$file" "$workspace/$dist/$file" \
+      || { echo "error: the $variant build is not reproducible: $file" >&2; exit 1; }
+  done
 done
 echo "Reproducibility checks passed."

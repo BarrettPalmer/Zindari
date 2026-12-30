@@ -2,26 +2,32 @@ import ZindariRouter
 
 /// The files of a website, such as the output of `build-web.sh`. They are kept in memory, so a request can only reach files
 /// that are listed here, whatever its path contains.
+///
+/// A file `name.gz` beside a file `name` is its compressed form. Browsers that accept gzip get it under the address of
+/// `name`, and `name.gz` has no address of its own. Every file has an `etag`, so browsers only load changed files again.
 public struct SiteFiles: Sendable {
-    private let responses: [Address: Response]
+    private let files: [Address: SiteFile]
 
     /// `files` maps relative paths such as `app.wasm` to their content. `index.html` also answers `/`.
     public init(_ files: [String: [UInt8]] = [:]) {
-        var responses: [Address: Response] = [:]
+        var served: [Address: SiteFile] = [:]
         for (path, bytes) in files {
-            var response = Response(body: ResponseBody(bytes))
-            response.headers["content-type"] = Self.contentType(of: path)
-            response.headers["x-content-type-options"] = "nosniff"
+            if path.hasSuffix(".gz"), files[String(path.dropLast(3))] != nil { continue }
+            var headers = Headers()
+            headers["content-type"] = Self.contentType(of: path)
+            headers["x-content-type-options"] = "nosniff"
             // Browsers may keep a copy, but ask before using it. Otherwise an old page could load a new application.
-            response.headers["cache-control"] = "no-cache"
-            responses[Address(segments: path.split(separator: "/").map(String.init))] = response
-            if path == "index.html" { responses[Address(segments: [])] = response }
+            headers["cache-control"] = "no-cache"
+            headers["vary"] = "accept-encoding"
+            let file = SiteFile(bytes, compressed: files[path + ".gz"], headers: headers)
+            served[Address(segments: path.split(separator: "/").map(String.init))] = file
+            if path == "index.html" { served[Address(segments: [])] = file }
         }
-        self.responses = responses
+        self.files = served
     }
 
-    func response(at address: Address) -> Response? {
-        responses[address]
+    func file(at address: Address) -> SiteFile? {
+        files[address]
     }
 
     private static func contentType(of path: String) -> String {

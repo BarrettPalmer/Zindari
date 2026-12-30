@@ -125,8 +125,8 @@ public struct ServerApplication: Sendable {
             }
         }
         guard var candidates else { throw RequestError(.notFound, "Not found") }
-        if candidates.isEmpty, let file = request.address.flatMap(files.response) {
-            candidates = [(method: .get, respond: { _ in file })]
+        if candidates.isEmpty, let file = request.address.flatMap(files.file) {
+            candidates = [(method: .get, respond: { file.response(to: $0.headers) })]
         }
         guard !candidates.isEmpty else { throw RequestError(.notFound, "Not found") }
         if let exact = candidates.first(where: { $0.method == request.method }) { return exact.respond }

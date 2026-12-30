@@ -144,7 +144,7 @@ show their page without loading a document. It is available only when compiling 
 | `LoginCodes(in:sender:lifetime:compose:)` | Proves that somebody can read the email of an address. `send(to:)` returns an identifier for the browser; `confirm(_:id:address:)` returns once for the right code and otherwise throws status 422 |
 | `LoginCodeStore`, `LoginCode`, `MemoryLoginCodeStore` | Where codes are kept. `ZindariPostgres` has `PostgresLoginCodeStore` |
 | `EmailSender`, `EmailMessage`, `EmailAddress`, `RecordingEmailSender` | One message to one person. Recipient and subject cannot add headers; HTML is sent as it is |
-| `SiteFiles` | The files of a website, kept in memory |
+| `SiteFiles` | The files of a website, kept in memory. `name.gz` is sent as the compressed form of `name`. Browsers load unchanged files only once |
 | `Handler(_:_:respond:)` | Answers one `Method` on one `Route`, with typed values |
 | `Request`, `RequestBody.collect(upTo:)` | An untrusted request; content is read with a limit |
 | `Response(title:data:page:)`, `Response(title:at:data:page:)` | A page as HTML, with the data it shows |
