@@ -7,6 +7,7 @@ Computed  |  final class Computed<Value>
 Computed.peek()  |  func peek() -> Value
 Computed.value  |  var value: Value { get }
 Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+Endpoint.failing(with:)  |  func failing<Failure>(with failure: Failure.Type) -> FailableEndpoint<Values, Input, Output, Failure> where Failure : Model
 Endpoint.hasInput  |  let hasInput: Bool
 Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
 Endpoint.init(_:_:response:)  |  init(_ method: Method, _ route: Route<Values>, response: Output.Type)
@@ -16,6 +17,7 @@ EndpointClient  |  struct EndpointClient
 EndpointClient.Deliver  |  typealias Deliver = (IncomingResponse?) -> Void
 EndpointClient.inactive  |  static var inactive: EndpointClient { get }
 EndpointClient.init(send:)  |  init(send: @escaping (OutgoingRequest, @escaping Deliver) -> () -> Void)
+EndpointClient.request(_:in:initial:)  |  func request<Values, Input, Output, Failure>(_ endpoint: FailableEndpoint<Values, Input, Output, Failure>, in scope: Scope, initial: Output? = nil) -> FailableRequest<Values, Input, Output, Failure> where Values : Sendable, Input : Model, Output : Model, Failure : Model
 EndpointClient.request(_:in:initial:)  |  func request<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, in scope: Scope, initial: Output? = nil) -> EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
 EndpointRequest  |  final class EndpointRequest<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
 EndpointRequest.send()  |  func send()
@@ -23,9 +25,19 @@ EndpointRequest.send(_:)  |  func send(_ input: Input)
 EndpointRequest.send(_:)  |  func send(_ values: Values)
 EndpointRequest.send(_:_:)  |  func send(_ values: Values, _ input: Input)
 EndpointRequest.state  |  var state: RequestState<Output> { get }
+FailableEndpoint  |  struct FailableEndpoint<Values, Input, Output, Failure> where Values : Sendable, Input : Model, Output : Model, Failure : Model
+FailableEndpoint.endpoint  |  let endpoint: Endpoint<Values, Input, Output>
+FailableRequest  |  final class FailableRequest<Values, Input, Output, Failure> where Values : Sendable, Input : Model, Output : Model, Failure : Model
+FailableRequest.declaredFailure  |  var declaredFailure: Failure? { get }
+FailableRequest.send()  |  func send()
+FailableRequest.send(_:)  |  func send(_ input: Input)
+FailableRequest.send(_:)  |  func send(_ values: Values)
+FailableRequest.send(_:_:)  |  func send(_ values: Values, _ input: Input)
+FailableRequest.state  |  var state: RequestState<Output> { get }
 IncomingResponse  |  struct IncomingResponse
 IncomingResponse.content  |  let content: [UInt8]
-IncomingResponse.init(status:content:)  |  init(status: Int, content: [UInt8])
+IncomingResponse.init(status:content:isDeclaredFailure:)  |  init(status: Int, content: [UInt8], isDeclaredFailure: Bool = false)
+IncomingResponse.isDeclaredFailure  |  let isDeclaredFailure: Bool
 IncomingResponse.status  |  let status: Int
 JSONError  |  enum JSONError
 JSONError.invalidSyntax(offset:)  |  case invalidSyntax(offset: Int)

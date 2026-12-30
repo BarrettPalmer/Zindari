@@ -4,11 +4,14 @@ Address.init(segments:)  |  init(segments: [String])
 Address.path  |  var path: String { get }
 Address.segments  |  let segments: [String]
 Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+Endpoint.failing(with:)  |  func failing<Failure>(with failure: Failure.Type) -> FailableEndpoint<Values, Input, Output, Failure> where Failure : Model
 Endpoint.hasInput  |  let hasInput: Bool
 Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
 Endpoint.init(_:_:response:)  |  init(_ method: Method, _ route: Route<Values>, response: Output.Type)
 Endpoint.method  |  let method: Method
 Endpoint.route  |  let route: Route<Values>
+FailableEndpoint  |  struct FailableEndpoint<Values, Input, Output, Failure> where Values : Sendable, Input : Model, Output : Model, Failure : Model
+FailableEndpoint.endpoint  |  let endpoint: Endpoint<Values, Input, Output>
 JSONError  |  enum JSONError
 JSONError.invalidSyntax(offset:)  |  case invalidSyntax(offset: Int)
 JSONError.missingField(_:)  |  case missingField(String)

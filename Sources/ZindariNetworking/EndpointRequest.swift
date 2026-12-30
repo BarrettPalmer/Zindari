@@ -61,7 +61,8 @@ public final class EndpointRequest<Values: Sendable, Input: Model, Output: Model
     private func read(_ response: IncomingResponse?) -> RequestState<Output> {
         guard let response else { return .failed(.unreachable) }
         guard (200..<300).contains(response.status) else {
-            let message = String(decoding: response.content, as: UTF8.self)
+            // A declared error is data for the application, not a message for the user.
+            let message = response.isDeclaredFailure ? "" : String(decoding: response.content, as: UTF8.self)
             return .failed(.refused(status: response.status, message: message))
         }
         do {

@@ -16,6 +16,7 @@ EmailMessage.text  |  let text: String
 EmailSender  |  protocol EmailSender : Sendable
 EmailSender.send(_:)  |  func send(_ message: EmailMessage) async throws
 Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+Endpoint.failing(with:)  |  func failing<Failure>(with failure: Failure.Type) -> FailableEndpoint<Values, Input, Output, Failure> where Failure : Model
 Endpoint.hasInput  |  let hasInput: Bool
 Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
 Endpoint.init(_:_:response:)  |  init(_ method: Method, _ route: Route<Values>, response: Output.Type)
@@ -25,9 +26,16 @@ EndpointCall  |  struct EndpointCall<Values, Input> where Values : Sendable, Inp
 EndpointCall.input  |  let input: Input
 EndpointCall.request  |  let request: Request
 EndpointCall.values  |  let values: Values
+EndpointError  |  struct EndpointError<Content> where Content : Sendable, Content : Model
+EndpointError.content  |  let content: Content
+EndpointError.init(_:status:)  |  init(_ content: Content, status: Status = .unprocessableContent)
+EndpointError.status  |  let status: Status
+FailableEndpoint  |  struct FailableEndpoint<Values, Input, Output, Failure> where Values : Sendable, Input : Model, Output : Model, Failure : Model
+FailableEndpoint.endpoint  |  let endpoint: Endpoint<Values, Input, Output>
 Handler  |  struct Handler
 Handler.init(_:_:respond:)  |  init(_ method: Method, _ route: Route<Void>, respond: @escaping @Sendable (Request) async throws -> Response)
 Handler.init(_:_:respond:)  |  init<Values>(_ method: Method, _ route: Route<Values>, respond: @escaping @Sendable (Request, Values) async throws -> Response) where Values : Sendable
+Handler.init(_:limit:respond:)  |  init<Values, Input, Output, Failure>(_ endpoint: FailableEndpoint<Values, Input, Output, Failure>, limit: Int = 1_000_000, respond: @escaping @Sendable (EndpointCall<Values, Input>) async throws -> Output) where Values : Sendable, Input : SendableMetatype, Input : Model, Output : SendableMetatype, Output : Model, Failure : Sendable, Failure : Model
 Handler.init(_:limit:respond:)  |  init<Values, Input, Output>(_ endpoint: Endpoint<Values, Input, Output>, limit: Int = 1_000_000, respond: @escaping @Sendable (EndpointCall<Values, Input>) async throws -> Output) where Values : Sendable, Input : SendableMetatype, Input : Model, Output : SendableMetatype, Output : Model
 HeaderField  |  struct HeaderField
 HeaderField.name  |  let name: String

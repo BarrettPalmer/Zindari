@@ -28,6 +28,7 @@ ElementBuilder.buildExpression(_:)  |  static func buildExpression(_ element: El
 ElementBuilder.buildExpression(_:)  |  static func buildExpression<Content>(_ component: Content) -> [Element] where Content : Component
 ElementBuilder.buildFinalResult(_:)  |  static func buildFinalResult(_ elements: [Element]) -> Element
 Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
+Endpoint.failing(with:)  |  func failing<Failure>(with failure: Failure.Type) -> FailableEndpoint<Values, Input, Output, Failure> where Failure : Model
 Endpoint.hasInput  |  let hasInput: Bool
 Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
 Endpoint.init(_:_:response:)  |  init(_ method: Method, _ route: Route<Values>, response: Output.Type)
@@ -37,6 +38,8 @@ EventKind  |  enum EventKind
 EventKind.init(rawValue:)  |  init?(rawValue: UInt8)
 EventKind.input  |  case input
 EventKind.press  |  case press
+FailableEndpoint  |  struct FailableEndpoint<Values, Input, Output, Failure> where Values : Sendable, Input : Model, Output : Model, Failure : Model
+FailableEndpoint.endpoint  |  let endpoint: Endpoint<Values, Input, Output>
 ForEach  |  struct ForEach<Item, ID> where Item : Equatable, ID : Hashable
 ForEach.body(in:)  |  func body(in scope: Scope) -> Element
 ForEach.init(_:id:content:)  |  init(_ items: @escaping () -> [Item], id: @escaping (Item) -> ID, @ElementBuilder content: @escaping (Computed<Item>) -> Element)

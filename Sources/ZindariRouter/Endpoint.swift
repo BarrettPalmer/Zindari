@@ -35,6 +35,25 @@ public struct Endpoint<Values: Sendable, Input: Model, Output: Model>: Sendable 
     }
 }
 
+extension Endpoint {
+    /// The same operation, which may also refuse a request with a value of this type.
+    ///
+    /// ```swift
+    /// let createOrder = Endpoint(.post, Route("/api/orders"), request: NewOrder.self, response: Order.self)
+    ///     .failing(with: OrderProblem.self)
+    /// ```
+    public func failing<Failure: Model>(
+        with failure: Failure.Type
+    ) -> FailableEndpoint<Values, Input, Output, Failure> {
+        FailableEndpoint(endpoint: self)
+    }
+}
+
+/// An endpoint that declares the errors that its server may answer with. Create it with `Endpoint.failing(with:)`.
+public struct FailableEndpoint<Values: Sendable, Input: Model, Output: Model, Failure: Model>: Sendable {
+    public let endpoint: Endpoint<Values, Input, Output>
+}
+
 extension Endpoint where Input == Nothing {
     public init(_ method: Method, _ route: Route<Values>, response: Output.Type) {
         self.method = method

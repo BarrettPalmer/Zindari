@@ -29,6 +29,15 @@ public struct EndpointClient {
     }
 }
 
+extension EndpointClient {
+    /// The same for an endpoint that declares its errors. The request also gives them as values.
+    public func request<Values: Sendable, Input: Model, Output: Model, Failure: Model>(
+        _ endpoint: FailableEndpoint<Values, Input, Output, Failure>, in scope: Scope, initial: Output? = nil
+    ) -> FailableRequest<Values, Input, Output, Failure> {
+        FailableRequest(endpoint.endpoint, client: self, scope: scope, initial: initial)
+    }
+}
+
 public struct OutgoingRequest: Equatable, Sendable {
     public let method: Method
     public let path: String
@@ -39,9 +48,12 @@ public struct OutgoingRequest: Equatable, Sendable {
 public struct IncomingResponse: Equatable, Sendable {
     public let status: Int
     public let content: [UInt8]
+    /// True only if the application's server marked the content as an error that its endpoint declares.
+    public let isDeclaredFailure: Bool
 
-    public init(status: Int, content: [UInt8]) {
+    public init(status: Int, content: [UInt8], isDeclaredFailure: Bool = false) {
         self.status = status
         self.content = content
+        self.isDeclaredFailure = isDeclaredFailure
     }
 }

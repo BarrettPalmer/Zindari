@@ -76,6 +76,8 @@ Pages(at: address, Page.discovered(context: context)) { Text("Not found") }
 | `EndpointClient`, `client.request(_:in:initial:)` | ZindariNetworking | Prepares requests; the scope cancels them |
 | `request.send(…)`, `request.state` | ZindariNetworking | A newer GET replaces an older one. Other requests are never sent twice at once |
 | `RequestState`, `RequestFailure` | ZindariNetworking | Idle, loading, loaded or failed, as a reactive value |
+| `endpoint.failing(with:)`, `FailableEndpoint`, `EndpointError` | ZindariRouter, ZindariServer | Declares the errors of an endpoint. The handler throws the declared type (status 422), or `EndpointError(value, status:)` |
+| `FailableRequest`, `request.declaredFailure` | ZindariNetworking | The declared error as a value. `state` is then `refused` with an empty message |
 | `EndpointClient.inactive` | ZindariNetworking | For rendering on a server: sends nothing |
 | `EndpointClient.browser` | ZindariWeb | Sends requests to the page's own website |
 | `OutgoingRequest`, `IncomingResponse` | ZindariNetworking | For platforms and tests that provide `send` |
@@ -90,6 +92,16 @@ Handler(createOrder) { call in try await store.add(call.input) }
 let creation = client.request(createOrder, in: scope)
 Button("Add order") { creation.send(NewOrder(title: title.value)) }
 Show(when: { creation.state.isLoading }) { Text("Saving") }
+```
+
+An endpoint can declare its errors. Every other error still becomes status 500 with the request identifier.
+
+```swift
+let createOrder = Endpoint(.post, Route("/api/orders"), request: NewOrder.self, response: Order.self)
+    .failing(with: OrderProblem.self)    // a `ModelObject` that is also an `Error`
+
+// Server: throw OrderProblem(field: "title")
+// Component: Show(when: { creation.declaredFailure != nil }) { … }
 ```
 
 `Examples/Orders` is a complete application.

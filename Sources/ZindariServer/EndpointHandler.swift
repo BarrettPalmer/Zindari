@@ -17,11 +17,39 @@ extension Handler {
         respond: @escaping @Sendable (EndpointCall<Values, Input>) async throws -> Output
     ) {
         self.init(endpoint.method, endpoint.route) { request, values in
-            let json = endpoint.hasInput ? try await Self.readJSON(from: request, limit: limit) : .null
-            let call = EndpointCall(
-                request: request, values: values, input: try Self.decode(Input.self, from: json))
+            let call = try await Self.read(endpoint, request: request, values: values, limit: limit)
             return Response(json: try await respond(call))
         }
+    }
+
+    /// Answers an endpoint that declares its errors. `respond` refuses with a value of the declared type, which gets
+    /// status 422, or with an `EndpointError` that holds one. Every other error is treated as for any endpoint.
+    public init<
+        Values: Sendable, Input: Model & SendableMetatype, Output: Model & SendableMetatype,
+        Failure: Model & Sendable
+    >(
+        _ endpoint: FailableEndpoint<Values, Input, Output, Failure>, limit: Int = 1_000_000,
+        respond: @escaping @Sendable (EndpointCall<Values, Input>) async throws -> Output
+    ) {
+        let plain = endpoint.endpoint
+        self.init(plain.method, plain.route) { request, values in
+            let call = try await Self.read(plain, request: request, values: values, limit: limit)
+            do {
+                return Response(json: try await respond(call))
+            } catch let error as EndpointError<Failure> {
+                return Response(status: error.status, failure: error.content)
+            } catch {
+                guard let content = error as? Failure else { throw error }
+                return Response(status: .unprocessableContent, failure: content)
+            }
+        }
+    }
+
+    private static func read<Values: Sendable, Input: Model, Output: Model>(
+        _ endpoint: Endpoint<Values, Input, Output>, request: Request, values: Values, limit: Int
+    ) async throws -> EndpointCall<Values, Input> {
+        let json = endpoint.hasInput ? try await readJSON(from: request, limit: limit) : .null
+        return EndpointCall(request: request, values: values, input: try decode(Input.self, from: json))
     }
 
     private static func readJSON(from request: Request, limit: Int) async throws -> JSONValue {
@@ -52,7 +80,27 @@ extension Handler {
     }
 }
 
+/// A declared error with a status of its own. Throw it from the handler of a `FailableEndpoint` with the same type.
+public struct EndpointError<Content: Model & Sendable>: Error {
+    public let content: Content
+    public let status: Status
+
+    public init(_ content: Content, status: Status = .unprocessableContent) {
+        guard status.rawValue >= 400 else {
+            fatalError("Zindari: the status of an error must be 400 or higher")
+        }
+        self.content = content
+        self.status = status
+    }
+}
+
 extension Response {
+    /// The browser runtime passes on an error's content only with this type, which no proxy or login page sends.
+    fileprivate init<Content: Model>(status: Status, failure content: Content) {
+        self.init(status: status, json: content)
+        headers["content-type"] = "application/vnd.zindari.failure+json"
+    }
+
     /// A model as JSON. Browsers and proxies do not store it, because it may be meant for one person.
     public init<Content: Model>(status: Status = .ok, json content: Content) {
         self.init(status: status, body: ResponseBody(content.json.bytes))

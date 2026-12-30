@@ -34,6 +34,7 @@ struct Main {
 - Crash detection in the browser.
 - Typed routes, links and pages with browser history. Pages are discovered from a folder.
 - Typed endpoints: one description, a Swift handler on the server and a reactive request in the browser.
+  An endpoint can declare its errors, which arrive as typed values.
 - Pages rendered on the server, which the browser takes over without rebuilding them.
 - Sessions, middleware, time limits, and protection against requests from other websites.
 - Login with one-time codes sent by email. An adapter for a real email provider does not exist yet.

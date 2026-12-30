@@ -6,7 +6,7 @@
     extension EndpointClient {
         /// Sends requests with the browser's `fetch`, to the website that the page came from.
         public static var browser: EndpointClient {
-            BrowserRequests.deliver = BrowserRequests.finish
+            BrowserRequests.deliver = BrowserRequests.finish(_:status:content:)
             return EndpointClient(send: BrowserRequests.start)
         }
     }
@@ -16,7 +16,7 @@
         nonisolated(unsafe) private static var running: [UInt32: EndpointClient.Deliver] = [:]
         nonisolated(unsafe) private static var lastID: UInt32 = 0
         // Set only by applications that send requests, so the linker leaves the rest out of all others.
-        nonisolated(unsafe) static var deliver: ((UInt32, IncomingResponse?) -> Void)?
+        nonisolated(unsafe) static var deliver: ((UInt32, UInt32, [UInt8]) -> Void)?
 
         fileprivate static func start(
             _ request: OutgoingRequest, deliver: @escaping EndpointClient.Deliver
@@ -39,8 +39,14 @@
             }
         }
 
-        fileprivate static func finish(_ id: UInt32, _ response: IncomingResponse?) {
+        // Status 0 means that there was no response. The runtime adds 0x10000 to the status of a declared error.
+        fileprivate static func finish(_ id: UInt32, status: UInt32, content: [UInt8]) {
             guard let deliver = running.removeValue(forKey: id) else { return }
+            let response =
+                status == 0
+                ? nil
+                : IncomingResponse(
+                    status: Int(status & 0xFFFF), content: content, isDeclaredFailure: status > 0xFFFF)
             WebApplication.update { deliver(response) }
         }
     }
@@ -49,8 +55,6 @@
     @c(zindari_swift_respond)
     public func respondFromBrowser(id: UInt32, status: UInt32, bytes: UnsafePointer<UInt8>, count: UInt32) {
         guard let deliver = BrowserRequests.deliver else { return }
-        guard status != 0 else { return deliver(id, nil) }
-        let content = Array(UnsafeBufferPointer(start: bytes, count: Int(count)))
-        deliver(id, IncomingResponse(status: Int(status), content: content))
+        deliver(id, status, Array(UnsafeBufferPointer(start: bytes, count: Int(count))))
     }
 #endif

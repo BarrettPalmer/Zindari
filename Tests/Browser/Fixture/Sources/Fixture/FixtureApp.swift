@@ -11,6 +11,7 @@ struct FixtureApp: Component {
         InputSection()
         ModelSection()
         LoadSection()
+        FailureSection()
         PagesSection(address: address)
     }
 }

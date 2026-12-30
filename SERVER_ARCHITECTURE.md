@@ -24,6 +24,8 @@ try await application.serve(port: 8080)
 - A `Handler` for an `Endpoint` reads the request's JSON into a model and requires the type `application/json`.
 - `Response(title:at:data:page:)` renders a page. It needs the files of the web build at `/`. Handlers load the data first,
   because rendering cannot wait. Components get `EndpointClient.inactive`, which sends nothing.
+- Errors that an endpoint declares travel with a content type of their own. The browser decodes nothing else as a declared
+  error, so the answer of a proxy or another program cannot pass for one.
 - An error that an effect throws gives status 500. A programming error, such as a repeated key in a list, stops the whole
   server, as everywhere in Swift.
 - `SiteFiles` serves a web build from memory, so no path can reach another file. It has no compression and no ETag, so
