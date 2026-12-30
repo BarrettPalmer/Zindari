@@ -32,7 +32,7 @@ struct Main {
 - A small component model: `Text`, `Heading`, `Button`, `TextField`, `VStack`, `HStack`, `Show`, `ForEach`.
 - JSON models without Foundation, for browsers and servers.
 - Crash detection in the browser.
-- Typed routes, links and pages with browser history.
+- Typed routes, links and pages with browser history. Pages are discovered from a folder.
 - Typed endpoints: one description, a Swift handler on the server and a reactive request in the browser.
 - Pages rendered on the server, which the browser takes over without rebuilding them.
 - Sessions, middleware, time limits, and protection against requests from other websites.

@@ -25,6 +25,7 @@ types; methods and initializers are functions. Aim for functions of 30 lines, an
 | Folder | Contents |
 |---|---|
 | Sources | Framework modules, one folder each |
+| Plugins | Tools that SwiftPM runs while it builds an application, one folder each. They never become part of it |
 | Adapters | Modules of the adapter layer. Each is a package of its own, so that only its users download what it needs |
 | Runtime | Browser runtime, the only shipped JavaScript |
 | Tests | One folder per module, named after it and ending in `Tests`; `Browser` holds browser tests |
@@ -50,6 +51,8 @@ types; methods and initializers are functions. Aim for functions of 30 lines, an
 | ZindariHummingbird | adapter | ZindariServer, Foundation, Hummingbird, HTTPTypes, NIOCore |
 | ZindariPostgres | adapter | ZindariServer, Foundation, Logging, NIOSSL, PostgresNIO |
 | CZindariWebBridge | bridge | none |
+| ZindariPages | build | Foundation, PackagePlugin |
+| ZindariPageList | build | Foundation |
 
 A module may import only what its row lists. That includes Foundation and platform frameworks. Layers restrict what a
 row may list:
@@ -60,6 +63,8 @@ row may list:
 - **adapter** is the only layer that may import a database driver, network client or other external package. It
   imports shared and server modules, and implements a protocol that one of them owns. Other code uses the protocol.
 - **bridge** is a boundary in C and imports nothing.
+- **build** runs on the developer's computer during a build. It may import only Foundation and PackagePlugin, and no
+  other module may import it.
 
 ## Abstractions
 

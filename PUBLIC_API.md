@@ -48,6 +48,25 @@ struct Shop: Component {
 WebApplication.run { Shop(address: $0) }
 ```
 
+### Pages from a folder
+
+With the plugin `ZindariPages`, a target needs no list. Each Swift file below its folder `Pages` contains one page, which
+names its own address. `/orders/recent` wins over `/orders/{id}`. Two pages with the same address do not compile.
+
+```swift
+// Pages/Orders/OrderPage.swift
+struct OrderPage: Component {
+    static let route = Route("/orders/{id}", Int64.self)
+    let id: Int64
+    // Optional. A type that the application declares, for what its pages share.
+    let context: PageContext
+
+    func body(in scope: Scope) -> Element { Text("Order \(id)") }
+}
+
+Pages(at: address, Page.discovered(context: context)) { Text("Not found") }
+```
+
 ## Endpoints
 
 | API | Module | Behaviour |

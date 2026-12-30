@@ -25,6 +25,10 @@ Today it consists of shell scripts around SwiftPM.
 
 - The toolchain and SDK version come from `.swift-version`. A missing toolchain stops the build.
 - Modules use WASI's *reactor* model, because event handlers call into the module after `main` returns.
+- Options for WebAssembly are in a generated toolset file, because options on the command line also reach tools that run
+  during the build.
+- The plugin `ZindariPages` reads the Swift files in a target's `Pages` folder and generates `Page.discovered`. A change
+  inside a page does not compile the list again.
 - Embedded Swift is the default. It needs `swiftUnicodeDataTables` linked explicitly.
 
 ## Reproducibility

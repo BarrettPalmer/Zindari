@@ -10,7 +10,10 @@ const LAYERS = {
   server: ["shared", "server"],
   adapter: ["shared", "server"],
   bridge: [],
+  build: [],
 };
+// Tools that run during a build are not part of an application, so they may use what every Swift toolchain contains.
+const BUILD_IMPORTS = ["Foundation", "PackagePlugin"];
 const MARKUP = /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/;
 
 const importsIn = (code) => [...code.matchAll(IMPORT)].map((match) => ({ name: match[1], line: lineAt(code, match.index + match[0].length) }));
@@ -23,7 +26,7 @@ function checkFolders(project) {
     } else if (!project.rules.folders.includes(folder)) {
       project.report(file, 1, `folder ${folder} is not listed in ${STANDARDS}`);
     }
-    if (/^(Examples|Benchmarks|Sources|Adapters)\/.*\.(m?js|ts|jsx|tsx)$/.test(file)) project.report(file, 1, "only Runtime, Tests/Browser and Scripts may contain JavaScript");
+    if (/^(Examples|Benchmarks|Sources|Adapters|Plugins)\/.*\.(m?js|ts|jsx|tsx)$/.test(file)) project.report(file, 1, "only Runtime, Tests/Browser and Scripts may contain JavaScript");
     if (/^Runtime\/.*\.js$/.test(file)) {
       project.read(file).split("\n").forEach((line, index) => {
         if (MARKUP.test(line)) project.report(file, index + 1, "the browser runtime must not interpret strings as markup or code");
@@ -42,7 +45,8 @@ function checkModuleTable(project) {
     }
     for (const imported of imports) {
       const target = modules.get(imported);
-      if (!target && layer !== "adapter") project.report(STANDARDS, 1, `${name} lists ${imported}, but only adapters may import external code`);
+      const isAllowed = layer === "adapter" || (layer === "build" && BUILD_IMPORTS.includes(imported));
+      if (!target && !isAllowed) project.report(STANDARDS, 1, `${name} lists ${imported}, but only adapters may import external code`);
       if (target && !LAYERS[layer].includes(target.layer)) {
         project.report(STANDARDS, 1, `${name} (${layer}) must not import ${imported} (${target.layer})`);
       }
@@ -53,22 +57,22 @@ function checkModuleTable(project) {
 function checkImports(project) {
   const { modules } = project.rules;
   const isServerSide = (name) => ["server", "adapter"].includes(modules.get(name)?.layer);
+  const homes = { adapter: "Adapters", build: "Plugins" };
   for (const file of project.files.filter((name) => name.endsWith(".swift"))) {
     const [folder, module] = insidePackage(file).split("/");
     const imports = importsIn(codeOnly(project.read(file)));
-    const isAdapter = file.startsWith("Adapters/");
-    if (folder === "Sources" && modules.has(module) && isAdapter !== (modules.get(module).layer === "adapter")) {
-      project.report(file, 1, `${module} belongs in ${isAdapter ? "Sources" : "Adapters"}`);
-    }
-    if (folder === "Sources" && !modules.has(module)) {
+    const isModule = ["Sources", "Plugins"].includes(folder);
+    const home = homes[modules.get(module)?.layer] ?? "Sources";
+    if (isModule && modules.has(module) && file.split("/")[0] !== home) project.report(file, 1, `${module} belongs in ${home}`);
+    if (isModule && !modules.has(module)) {
       project.report(file, 1, `module ${module} is not listed in ${STANDARDS}`);
-    } else if (folder === "Sources") {
+    } else if (isModule) {
       for (const { name, line } of imports) {
         if (!modules.get(module).imports.includes(name)) project.report(file, line, `${module} must not import ${name}`);
       }
     }
     if (folder === "Tests" && module !== "Browser" && !modules.has(module.replace(/Tests$/, ""))) project.report(file, 1, `folder ${module} does not match a module`);
-    if (["Sources"].includes(folder) || !imports.some(({ name }) => modules.get(name)?.layer === "client")) continue;
+    if (isModule || !imports.some(({ name }) => modules.get(name)?.layer === "client")) continue;
     for (const { name, line } of imports) {
       if (isServerSide(name)) project.report(file, line, `browser code must not import ${name}, which is server code`);
     }

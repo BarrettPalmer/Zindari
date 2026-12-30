@@ -78,8 +78,6 @@ login attempts, ending all sessions of a user, HTTPS and compression. Put a prox
 | macOS in its manifest | 14 (availability macro) | 27 |
 
 **Decided on 2026-12-24: Hummingbird, behind an adapter.** Requiring a beta and macOS 27 would burden every contributor.
-The first database adapter is PostgreSQL. Routes start as Swift values; pages discovered from folders come later.
+The first database adapter is PostgreSQL. Routes are Swift values; pages are discovered
+from a folder, see [Public API](PUBLIC_API.md).
 
-## Open questions
-
-- Can routes be discovered by a SwiftPM build plugin without hurting incremental builds?

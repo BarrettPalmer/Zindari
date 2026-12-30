@@ -19,6 +19,8 @@ ZindariServer           requests, handlers, sessions and rendered pages; imports
      ▲
 ZindariHummingbird      runs a server application; a package of its own in Adapters/
 ZindariPostgres         PostgreSQL connections and sessions; a package of its own in Adapters/
+
+ZindariPages            build plugin that lists an application's pages; never part of the application
 ```
 
 Swift modules depend only on the ones above them. The allow list is the module table in

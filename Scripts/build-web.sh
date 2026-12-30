@@ -16,21 +16,29 @@ case "$variant" in
   *) echo "error: unknown variant '$variant'" >&2; exit 64 ;;
 esac
 
-# A reactor module stays callable after start-up, which event handlers rely on.
+# Options for WebAssembly only. On the command line they would also reach tools that run during the build, such as the one
+# that lists pages, and those would fail to link. A reactor module stays callable after start-up, which event handlers
+# rely on. Embedded Swift ships its string normalization tables separately.
+scratch="$package/.build/web-$variant"
+tables=
+[ "$variant" != embedded ] || tables=', "-lswiftUnicodeDataTables"'
+mkdir -p "$scratch"
+cat > "$scratch/toolset.json" <<EOF
+{
+  "schemaVersion": "1.0",
+  "swiftCompiler": { "extraCLIOptions": ["-Xclang-linker", "-mexec-model=reactor"] },
+  "linker": { "extraCLIOptions": ["--export=__main_argc_argv", "$strip"$tables] }
+}
+EOF
+
 arguments=(
-  --package-path "$package" --product "$product" --swift-sdk "$sdk" -c release
-  --scratch-path "$package/.build/web-$variant"
+  --package-path "$package" --product "$product" --swift-sdk "$sdk" --toolset "$scratch/toolset.json" -c release
+  --scratch-path "$scratch"
   -Xswiftc -Osize
   # Leaves a hash of temporary compiler state out of the output, which makes builds reproducible. It only disables
   # the reuse of unchanged object files, not any optimization.
   -Xswiftc -Xfrontend -Xswiftc -disable-incremental-llvm-codegen
-  -Xswiftc -Xclang-linker -Xswiftc -mexec-model=reactor
-  -Xlinker --export=__main_argc_argv -Xlinker "$strip"
 )
-if [ "$variant" = embedded ]; then
-  # Embedded Swift ships its string normalization tables separately.
-  arguments+=(-Xlinker -lswiftUnicodeDataTables)
-fi
 swift build "${arguments[@]}"
 
 # Everything in a web build is public. A manifest that connects browser code with server code must not go unnoticed. SwiftPM

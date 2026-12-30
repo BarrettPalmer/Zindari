@@ -26,7 +26,8 @@ test("large reactive graphs update correctly and are released", async ({ page })
   for (const [button, result] of Object.entries(graphs)) {
     await press(page, button);
     await expect(page.getByText(`Graph result: ${result}`)).toBeVisible();
-    await pressRepeatedly(page, button, 2);
+    // The allocator needs several runs until it uses its memory again in the same way.
+    await pressRepeatedly(page, button, 9);
     const warm = await resources(page);
     await pressRepeatedly(page, button, 5);
     expect(await resources(page)).toEqual(warm);

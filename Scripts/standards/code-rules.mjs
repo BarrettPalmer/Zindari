@@ -153,7 +153,7 @@ export function checkCode(project) {
     if (!isSwift && !/\.m?js$/.test(file)) continue;
     const code = isSwift ? codeOnly(source) : source;
     checkLimits(project, file, source, code);
-    if (/^(Sources|Examples|Benchmarks)\//.test(insidePackage(file)) && !isManifest) duplicates.set(file, code);
+    if (/^(Sources|Examples|Benchmarks|Plugins)\//.test(insidePackage(file)) && !isManifest) duplicates.set(file, code);
     if (!isSwift || isManifest) continue;
     checkNames(project, file, code);
     checkComments(project, file, source);

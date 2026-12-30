@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "ZindariModels", targets: ["ZindariModels"]),
         .library(name: "ZindariNetworking", targets: ["ZindariNetworking"]),
+        .plugin(name: "ZindariPages", targets: ["ZindariPages"]),
         .library(name: "ZindariRouter", targets: ["ZindariRouter"]),
         .library(name: "ZindariServer", targets: ["ZindariServer"]),
         .library(name: "ZindariSignals", targets: ["ZindariSignals"]),
@@ -30,8 +31,12 @@ let package = Package(
                 .target(name: "CZindariWebBridge", condition: .when(platforms: [.wasi])),
             ]
         ),
+        // Runs while an application is built, never inside it.
+        .plugin(name: "ZindariPages", capability: .buildTool(), dependencies: ["ZindariPageList"]),
+        .executableTarget(name: "ZindariPageList", path: "Plugins/ZindariPageList"),
         .testTarget(name: "ZindariModelsTests", dependencies: ["ZindariModels"]),
         .testTarget(name: "ZindariNetworkingTests", dependencies: ["ZindariNetworking"]),
+        .testTarget(name: "ZindariPageListTests", dependencies: ["ZindariPageList"]),
         .testTarget(name: "ZindariRouterTests", dependencies: ["ZindariRouter"]),
         .testTarget(name: "ZindariServerTests", dependencies: ["ZindariServer"]),
         .testTarget(name: "ZindariSignalsTests", dependencies: ["ZindariSignals"]),
