@@ -63,15 +63,23 @@ private func withStore(_ kind: StoreKind, _ body: @Sendable (any OrderStore) asy
 
 @Suite struct SettingsTests {
     @Test func defaultsAreSafe() throws {
-        let settings = try Settings(environment: ["WEB_FILES": "web"])
+        let settings = try Settings(environment: ["WEB_FILES": "web", "EMAIL_DELIVERY": "log"])
         #expect(settings.host == "127.0.0.1" && !settings.allowsHTTP && settings.database == nil)
     }
 
     @Test(arguments: [
-        [:], ["WEB_FILES": ""], ["WEB_FILES": "web", "PORT": "0"], ["WEB_FILES": "web", "PORT": "80a"],
-        ["WEB_FILES": "web", "ALLOW_HTTP": "yes"],
+        ["WEB_FILES": nil], ["WEB_FILES": ""], ["PORT": "0"], ["PORT": "80a"], ["ALLOW_HTTP": "yes"],
+        ["EMAIL_DELIVERY": nil], ["EMAIL_DELIVERY": ""], ["EMAIL_DELIVERY": "true"],
     ])
-    func wrongValuesAreRefused(environment: [String: String]) {
+    func wrongValuesAreRefused(changes: [String: String?]) {
+        var environment = ["WEB_FILES": "web", "EMAIL_DELIVERY": "log"]
+        for (name, value) in changes { environment[name] = value }
         #expect(throws: SettingsError.self) { try Settings(environment: environment) }
+    }
+
+    @Test func withoutEmailTheReasonIsGiven() {
+        #expect {
+            try Settings(environment: ["WEB_FILES": "web"])
+        } throws: { "\($0)".contains("EMAIL_DELIVERY=log") }
     }
 }

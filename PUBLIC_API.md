@@ -129,6 +129,9 @@ show their page without loading a document. It is available only when compiling 
 | `request[Value.self]` | A value that a middleware passes on |
 | `Middleware.sessions(in:lifetime:isSecure:)`, `request.session` | Who is logged in: `user()`, `requireUser()`, `logIn(as:)`, `logOut()` |
 | `SessionStore`, `MemorySessionStore` | Where sessions are kept. Identifiers are secrets; a permanent store keeps only their hash |
+| `LoginCodes(in:sender:lifetime:compose:)` | Proves that somebody can read the email of an address. `send(to:)` returns an identifier for the browser; `confirm(_:id:address:)` returns once for the right code and otherwise throws status 422 |
+| `LoginCodeStore`, `LoginCode`, `MemoryLoginCodeStore` | Where codes are kept. `ZindariPostgres` has `PostgresLoginCodeStore` |
+| `EmailSender`, `EmailMessage`, `EmailAddress`, `RecordingEmailSender` | One message to one person. Recipient and subject cannot add headers; HTML is sent as it is |
 | `SiteFiles` | The files of a website, kept in memory |
 | `Handler(_:_:respond:)` | Answers one `Method` on one `Route`, with typed values |
 | `Request`, `RequestBody.collect(upTo:)` | An untrusted request; content is read with a limit |

@@ -9,6 +9,8 @@ services:
       # Neither connection leaves this computer. Elsewhere, both need encryption: leave out sslmode and ALLOW_HTTP.
       DATABASE_URL: postgres://orders:only-for-development@database/orders?sslmode=disable
       ALLOW_HTTP: "true"
+      # Login codes appear in the output of this service. Whoever reads it can log in as anybody.
+      EMAIL_DELIVERY: log
     ports: ["127.0.0.1:${ORDERS_PORT:-8080}:8080"]
     read_only: true
     cap_drop: [ALL]

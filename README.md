@@ -36,11 +36,12 @@ struct Main {
 - Typed endpoints: one description, a Swift handler on the server and a reactive request in the browser.
 - Pages rendered on the server, which the browser takes over without rebuilding them.
 - Sessions, middleware, time limits, and protection against requests from other websites.
+- Login with one-time codes sent by email. An adapter for a real email provider does not exist yet.
 - A PostgreSQL adapter with transactions, migrations and stored sessions. Application logic does not depend on it.
 - A Linux container with the server and the web files.
 - Browser rendering through WebAssembly, tested in Chrome, Firefox and WebKit.
 
-There is no password check, file storage or email yet, and the CLI and native renderers do **not** exist. The server
+There is no password check, file storage or email provider yet, and the CLI and native renderers do **not** exist. The server
 needs a proxy in front that provides HTTPS.
 In our benchmarks Zindari is currently slower than SolidJS.
 
@@ -61,7 +62,7 @@ A complete application with a server, a database and pages rendered on the serve
 
 ```sh
 docker compose --file Examples/Orders/compose.yaml up --build
-# open http://127.0.0.1:8080 and log in with any name
+# open http://127.0.0.1:8080 and log in with any email address; the output shows the code
 ```
 
 ## Documentation

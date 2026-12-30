@@ -17,6 +17,7 @@
 | 0013 | Sessions, and an origin check instead of a CSRF token | Provisional |
 | 0014 | PostgreSQL through postgres-nio, without a query layer | Accepted |
 | 0015 | Pages from a folder, with the address in the file | Provisional |
+| 0016 | Login with codes sent by email | Provisional |
 
 Provisional means that the validation named in the record is not finished.
 

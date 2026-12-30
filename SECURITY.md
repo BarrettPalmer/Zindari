@@ -16,6 +16,7 @@ Report vulnerabilities privately to the repository owner, never in an issue.
 | Text and data in rendered pages cannot become markup; pages cannot be framed and are not stored | Server and browser tests |
 | Requests from other websites cannot change anything, and safe headers are on every response; both without any setup | Server and browser tests |
 | Session identifiers have 256 random bits, change at every login, and are invisible to scripts | Server and browser tests |
+| Login codes last 10 minutes and work once, only in the browser that asked, with 5 attempts and 5 codes per address and hour. Stored codes are hashed | Server, adapter and browser tests |
 | Requests are cancelled after a time limit, and incomplete content is never taken for complete | Server and adapter tests |
 | Values never become part of a query's text; connections to a database are encrypted and checked unless the address says otherwise | Adapter tests |
 | Stored sessions contain only a hash of the identifier | Adapter tests |
@@ -34,7 +35,8 @@ JavaScript `eval`. A policy in a `<meta>` tag cannot set `frame-ancestors`; depl
 - Everything in a Wasm file is public. Never put a secret in client code.
 - The server validates all input, whatever the client did.
 - Other cookies than the session's also need `HttpOnly`, `Secure` and `SameSite=Lax`.
-- Handlers check what a user may do, for each value in the address. Login attempts need a limit.
+- Handlers check what a user may do, for each value in the address. Other kinds of login than
+  `LoginCodes` need a limit on attempts.
 - Untrusted HTML needs an explicitly named type and a vetted sanitizer.
 - Cryptography comes from swift-crypto or the platform.
 - Logs never contain secrets or full request bodies by default.

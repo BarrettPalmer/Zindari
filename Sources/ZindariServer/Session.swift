@@ -80,7 +80,7 @@ public actor Session {
     }
 
     /// 256 bits from the system's generator for cryptographic purposes.
-    private static func makeID() -> String {
+    static func makeID() -> String {
         var generator = SystemRandomNumberGenerator()
         return (0..<32).map { _ in
             let byte = UInt8.random(in: .min ... .max, using: &generator)

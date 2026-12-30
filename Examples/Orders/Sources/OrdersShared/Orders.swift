@@ -8,22 +8,67 @@ public let findOrder = Endpoint(.get, Route("/api/orders/{id}", Int64.self), res
 public let createOrder = Endpoint(.post, Route("/api/orders"), request: NewOrder.self, response: Order.self)
 public let deleteOrder = Endpoint(.delete, Route("/api/orders/{id}", Int64.self), response: Nothing.self)
 
+/// Sends a code to an address. The answer is the same for every address, known or not.
+public let requestCode = Endpoint(
+    .post, Route("/api/login-codes"), request: CodeRequest.self, response: PendingLogin.self)
 public let logIn = Endpoint(.post, Route("/api/session"), request: Login.self, response: Nothing.self)
 public let logOut = Endpoint(.delete, Route("/api/session"), response: Nothing.self)
 
-public struct Login: ModelObject {
-    public let name: String
+public struct CodeRequest: ModelObject {
+    public let address: String
 
-    public init(name: String) {
-        self.name = name
+    public init(address: String) {
+        self.address = address
     }
 
     public init(from object: JSONObject) throws(JSONError) {
-        name = try object.read("name")
+        address = try object.read("address")
     }
 
     public func write(to object: inout JSONObject) {
-        object.write(name, as: "name")
+        object.write(address, as: "address")
+    }
+}
+
+/// A login that waits for the code. Only the browser that asked knows the `id`, and the code is useless without it.
+public struct PendingLogin: ModelObject, Equatable, Sendable {
+    public let id: String
+    /// As the server writes it, which is also how it names the user.
+    public let address: String
+
+    public init(id: String, address: String) {
+        self.id = id
+        self.address = address
+    }
+
+    public init(from object: JSONObject) throws(JSONError) {
+        id = try object.read("id")
+        address = try object.read("address")
+    }
+
+    public func write(to object: inout JSONObject) {
+        object.write(id, as: "id")
+        object.write(address, as: "address")
+    }
+}
+
+public struct Login: ModelObject {
+    public let pending: PendingLogin
+    public let code: String
+
+    public init(_ pending: PendingLogin, code: String) {
+        self.pending = pending
+        self.code = code
+    }
+
+    public init(from object: JSONObject) throws(JSONError) {
+        pending = try object.read("pending")
+        code = try object.read("code")
+    }
+
+    public func write(to object: inout JSONObject) {
+        object.write(pending, as: "pending")
+        object.write(code, as: "code")
     }
 }
 

@@ -74,6 +74,8 @@ row may list:
 | ModelObject | ZindariModels | Describes the named fields of a model |
 | RouteParameter | ZindariRouter | Converts a value to and from one part of an address |
 | SessionStore | ZindariServer | Remembers who is logged in |
+| LoginCodeStore | ZindariServer | Remembers codes that were sent to prove an address |
+| EmailSender | ZindariServer | Delivers email |
 | Component | ZindariUI | Describes a reusable piece of interface |
 | RenderHost | ZindariUI | Displays elements on one platform |
 

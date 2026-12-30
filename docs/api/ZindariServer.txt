@@ -3,6 +3,18 @@ Address.init(parsing:)  |  init?(parsing path: String)
 Address.init(segments:)  |  init(segments: [String])
 Address.path  |  var path: String { get }
 Address.segments  |  let segments: [String]
+EmailAddress  |  struct EmailAddress
+EmailAddress.description  |  var description: String { get }
+EmailAddress.init(_:)  |  init?(_ input: String)
+EmailAddress.text  |  let text: String
+EmailMessage  |  struct EmailMessage
+EmailMessage.html  |  let html: String
+EmailMessage.init(to:subject:text:html:)  |  init(to recipient: EmailAddress, subject: String, text: String, html: String)
+EmailMessage.recipient  |  let recipient: EmailAddress
+EmailMessage.subject  |  let subject: String
+EmailMessage.text  |  let text: String
+EmailSender  |  protocol EmailSender : Sendable
+EmailSender.send(_:)  |  func send(_ message: EmailMessage) async throws
 Endpoint  |  struct Endpoint<Values, Input, Output> where Values : Sendable, Input : Model, Output : Model
 Endpoint.hasInput  |  let hasInput: Bool
 Endpoint.init(_:_:request:response:)  |  init(_ method: Method, _ route: Route<Values>, request: Input.Type, response: Output.Type)
@@ -53,6 +65,25 @@ JSONValue.integer(_:)  |  case integer(Int64)
 JSONValue.null  |  case null
 JSONValue.object(_:)  |  case object(JSONObject)
 JSONValue.string(_:)  |  case string(String)
+LoginCode  |  struct LoginCode
+LoginCode.address  |  let address: EmailAddress
+LoginCode.attempts  |  let attempts: Int
+LoginCode.code  |  let code: String
+LoginCode.id  |  let id: String
+LoginCode.init(id:address:code:lifetime:attempts:)  |  init(id: String, address: EmailAddress, code: String, lifetime: Duration, attempts: Int)
+LoginCode.lifetime  |  let lifetime: Duration
+LoginCodeStore  |  protocol LoginCodeStore : Sendable
+LoginCodeStore.redeem(_:id:address:)  |  func redeem(_ code: String, id: String, address: EmailAddress) async throws -> Bool
+LoginCodeStore.save(_:limit:period:)  |  func save(_ login: LoginCode, limit: Int, period: Duration) async throws -> Bool
+LoginCodes  |  struct LoginCodes
+LoginCodes.Compose  |  typealias Compose = @Sendable (_ recipient: EmailAddress, _ code: String) -> EmailMessage
+LoginCodes.confirm(_:id:address:)  |  func confirm(_ code: String, id: String, address: EmailAddress) async throws
+LoginCodes.init(in:sender:lifetime:compose:)  |  init(in store: any LoginCodeStore, sender: any EmailSender, lifetime: Duration = .seconds(10 * 60), compose: @escaping Compose)
+LoginCodes.send(to:)  |  func send(to address: EmailAddress) async throws -> String
+MemoryLoginCodeStore  |  actor MemoryLoginCodeStore
+MemoryLoginCodeStore.init()  |  init()
+MemoryLoginCodeStore.redeem(_:id:address:)  |  func redeem(_ code: String, id: String, address: EmailAddress) -> Bool
+MemoryLoginCodeStore.save(_:limit:period:)  |  func save(_ login: LoginCode, limit: Int, period: Duration) -> Bool
 MemorySessionStore  |  actor MemorySessionStore
 MemorySessionStore.init()  |  init()
 MemorySessionStore.remove(session:)  |  func remove(session id: String)
@@ -83,6 +114,10 @@ Nothing  |  struct Nothing
 Nothing.init()  |  init()
 Nothing.init(json:)  |  init(json: JSONValue) throws(JSONError)
 Nothing.json  |  var json: JSONValue { get }
+RecordingEmailSender  |  actor RecordingEmailSender
+RecordingEmailSender.init()  |  init()
+RecordingEmailSender.messages  |  var messages: [EmailMessage] { get }
+RecordingEmailSender.send(_:)  |  func send(_ message: EmailMessage)
 Request  |  struct Request
 Request.address  |  let address: Address?
 Request.body  |  let body: RequestBody

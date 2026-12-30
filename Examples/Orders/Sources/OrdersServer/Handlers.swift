@@ -38,15 +38,6 @@ func pageHandlers(for store: any OrderStore) -> [Handler] {
 
 func endpointHandlers(for store: any OrderStore) -> [Handler] {
     [
-        // An example only: it believes every name. A real application checks a password or a passkey here.
-        Handler(logIn) { call in
-            try await call.request.session.logIn(as: check(call.input.name, name: "A name", limit: 50))
-            return Nothing()
-        },
-        Handler(logOut) { call in
-            try await call.request.session.logOut()
-            return Nothing()
-        },
         Handler(listOrders) { call in try await store.orders(of: call.request.session.requireUser()) },
         Handler(findOrder) { call in
             let user = try await call.request.session.requireUser()

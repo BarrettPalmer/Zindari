@@ -34,7 +34,10 @@ try await application.serve(port: 8080)
   `Sec-Fetch-Site`, then `Origin`. A proxy must therefore pass on the `Host` header, or its address must be in
   `trustedOrigins`. GET handlers must never change anything, because they are not checked.
 - `Middleware.sessions(in:)` gives requests a `session`. `logIn(as:)` starts one after the application has checked the user;
-  Zindari has no password check. The store is asked only when a handler needs the user. A session has a fixed lifetime.
+  Zindari has no password check. `LoginCodes` lets people log in with a code sent by email. The store is asked only when a handler needs the user. A session has a fixed lifetime.
+- `LoginCodes` never asks whether an address belongs to a user, so its answers do not tell. It sends through an `EmailSender`.
+  There is no adapter for a provider yet; the Orders example writes codes to its log and starts only with
+  `EMAIL_DELIVERY=log`, which is for development only.
 - A request that takes longer than 30 seconds is cancelled and gets status 503, also when the client sends slowly. Code
   that ignores cancellation still delays the answer. The connection closes, so a client that is
   still sending may not see the answer. Sending the response is not limited.
@@ -58,8 +61,9 @@ root, and takes its settings from the environment. `compose.yaml` adds a databas
 
 **On a Mac**, Hummingbird 2.29 needs the Foundation of Xcode 27. With Xcode 26, the adapter does not compile.
 
-**Not there yet:** a limit on the number of connections, a limit on how slowly a client may read or send headers, limits on
-login attempts, ending all sessions of a user, HTTPS and compression. Put a proxy in front.
+**Not there yet:** a limit on the number of connections, a limit on how slowly a client may read or send headers, limits for
+each client address, ending all sessions of a user, HTTPS and compression. Put a proxy in front. Without a limit there,
+somebody can have codes sent to many addresses, or use up the hourly codes of one.
 
 ## Intended shape
 
