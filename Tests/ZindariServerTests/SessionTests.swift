@@ -16,6 +16,23 @@ private func makeApplication(
                 try await request.session.logOut()
                 return Response(text: try await request.session.user() ?? "nobody")
             },
+            Handler(.post, Route("/logout-everywhere")) { request in
+                try await request.session.logOutEverywhere()
+                return Response(text: try await request.session.user() ?? "nobody")
+            },
+            Handler(.post, Route("/logout-elsewhere")) { request in
+                try await request.session.logOutElsewhere()
+                return Response(text: try await request.session.requireUser())
+            },
+            // Another device ends the sessions while this request is running.
+            Handler(.post, Route("/overtaken/{name}", String.self)) { request, name in
+                let user = try await request.session.requireUser()
+                try await store.removeSessions(ofUser: user, except: nil)
+                try await store.save(session: name, user: user, lifetime: .seconds(60))
+                #expect(try await request.session.user() == user)
+                try await request.session.logOutElsewhere()
+                return Response(text: "not reached")
+            },
         ],
         middleware: [.sessions(in: store, lifetime: lifetime, isSecure: isSecure)], onError: { _, _ in })
 }
@@ -46,6 +63,7 @@ private struct BrokenStore: SessionStore {
     func user(ofSession id: String) async throws -> String? { throw Unreachable() }
     func save(session id: String, user: String, lifetime: Duration) async throws { throw Unreachable() }
     func remove(session id: String) async throws { throw Unreachable() }
+    func removeSessions(ofUser user: String, except id: String?) async throws { throw Unreachable() }
 }
 
 @Suite struct SessionTests {
@@ -121,5 +139,66 @@ private struct BrokenStore: SessionStore {
             [Handler(.get, Route("/")) { Response(text: try await $0.session.user() ?? "nobody") }],
             onError: { _, _ in })
         #expect(await server.respond(to: Request(.get, "/")).status == .internalServerError)
+    }
+}
+
+@Suite struct EndingSessionsTests {
+    /// Two sessions of Ada and one of Grace.
+    private func logIn(to server: ServerApplication) async throws -> (
+        phone: String, laptop: String, other: String
+    ) {
+        (
+            try cookie(from: await send(.post, "/login/Ada", to: server)),
+            try cookie(from: await send(.post, "/login/Ada", to: server)),
+            try cookie(from: await send(.post, "/login/Grace", to: server))
+        )
+    }
+
+    private func status(of session: String, on server: ServerApplication) async -> ZindariServer.Status {
+        await send(.get, "/me", cookie: session, to: server).status
+    }
+
+    @Test func loggingOutEverywhere() async throws {
+        let server = makeApplication(MemorySessionStore())
+        let sessions = try await logIn(to: server)
+        let answer = await send(.post, "/logout-everywhere", cookie: sessions.laptop, to: server)
+        #expect(try await text(of: answer) == "nobody")
+        #expect(answer.headers["set-cookie"]?.hasPrefix("__Host-session=; Max-Age=0;") == true)
+        #expect(await status(of: sessions.laptop, on: server) == .unauthorized)
+        #expect(await status(of: sessions.other, on: server) == .ok)
+        // The phone still sends its cookie. It is ignored, like that of any ended session.
+        let ended = await send(.get, "/me", cookie: sessions.phone, to: server)
+        #expect(ended.status == .unauthorized && ended.headers["set-cookie"] == nil)
+        #expect(await send(.get, "/public", cookie: sessions.phone, to: server).status == .ok)
+    }
+
+    @Test func loggingOutElsewhere() async throws {
+        let server = makeApplication(MemorySessionStore())
+        let sessions = try await logIn(to: server)
+        let answer = await send(.post, "/logout-elsewhere", cookie: sessions.laptop, to: server)
+        #expect(try await text(of: answer) == "Ada")
+        #expect(answer.headers["set-cookie"] == nil)
+        #expect(await status(of: sessions.phone, on: server) == .unauthorized)
+        #expect(await status(of: sessions.laptop, on: server) == .ok)
+        #expect(await status(of: sessions.other, on: server) == .ok)
+    }
+
+    @Test(arguments: ["/logout-everywhere", "/logout-elsewhere"])
+    func onlyAValidSessionCanEndOthers(path: String) async throws {
+        let server = makeApplication(MemorySessionStore())
+        let sessions = try await logIn(to: server)
+        let unknown = "__Host-session=" + String(repeating: "a", count: 64)
+        #expect(await send(.post, path, to: server).status == .unauthorized)
+        #expect(await send(.post, path, cookie: unknown, to: server).status == .unauthorized)
+        #expect(await status(of: sessions.phone, on: server) == .ok)
+    }
+
+    @Test func aRequestInProgressKeepsItsUserButCannotEndNewSessions() async throws {
+        let store = MemorySessionStore()
+        let server = makeApplication(store)
+        let sessions = try await logIn(to: server)
+        let answer = await send(.post, "/overtaken/new", cookie: sessions.phone, to: server)
+        #expect(answer.status == .unauthorized)
+        #expect(await store.user(ofSession: "new") == "Ada")
     }
 }

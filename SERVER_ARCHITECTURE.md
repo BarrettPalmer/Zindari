@@ -38,6 +38,9 @@ try await application.serve(port: 8080)
   `trustedOrigins`. GET handlers must never change anything, because they are not checked.
 - `Middleware.sessions(in:)` gives requests a `session`. `logIn(as:)` starts one after the application has checked the user;
   Zindari has no password check. `LoginCodes` lets people log in with a code sent by email. The store is asked only when a handler needs the user. A session has a fixed lifetime.
+- `logOutEverywhere()` ends every session of the user, `logOutElsewhere()` every other one. Every session saved before the
+  call began is gone when it returns. A login that overlaps the call may remain, and a request that already knows its user
+  finishes as that user. Login codes that were sent stay valid, so whoever still reads the user's email can log in again.
 - `LoginCodes` never asks whether an address belongs to a user, so its answers do not tell. It sends through an `EmailSender`.
   There is no adapter for a provider yet; the Orders example writes codes to its log and starts only with
   `EMAIL_DELIVERY=log`, which is for development only.
@@ -65,7 +68,7 @@ root, and takes its settings from the environment. `compose.yaml` adds a databas
 **On a Mac**, Hummingbird 2.29 needs the Foundation of Xcode 27. With Xcode 26, the adapter does not compile.
 
 **Not there yet:** a limit on the number of connections, a limit on how slowly a client may read or send headers, limits for
-each client address, ending all sessions of a user, HTTPS, and compression of answers from handlers. Put a proxy in front. Without a limit there,
+each client address, HTTPS, and compression of answers from handlers. Put a proxy in front. Without a limit there,
 somebody can have codes sent to many addresses, or use up the hourly codes of one.
 
 ## Intended shape

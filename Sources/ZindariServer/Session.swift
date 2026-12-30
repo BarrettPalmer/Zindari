@@ -4,6 +4,12 @@ public protocol SessionStore: Sendable {
     func user(ofSession id: String) async throws -> String?
     func save(session id: String, user: String, lifetime: Duration) async throws
     func remove(session id: String) async throws
+    /// Ends every session of a user, except the one with the identifier `id`. `nil` keeps none. An unknown user is not an
+    /// error.
+    ///
+    /// When the call returns, `user(ofSession:)` finds none of the other sessions whose `save` had returned before the call
+    /// began. A session that is saved while the call runs may remain.
+    func removeSessions(ofUser user: String, except id: String?) async throws
 }
 
 /// Keeps sessions until the process ends. For tests, and for development with one server.
@@ -24,6 +30,10 @@ public actor MemorySessionStore: SessionStore {
 
     public func remove(session id: String) {
         sessions[id] = nil
+    }
+
+    public func removeSessions(ofUser user: String, except id: String?) {
+        sessions = sessions.filter { $0.value.user != user || $0.key == id }
     }
 }
 
@@ -77,6 +87,29 @@ public actor Session {
     public func logOut() async throws {
         if let id { try await store.remove(session: id) }
         (id, knownUser, isLoaded, change) = (nil, nil, true, .ended)
+    }
+
+    /// Ends every session of this user, this one included, for example after a phone was lost. Throws status 401, and
+    /// ends nothing, if this session is no longer valid.
+    ///
+    /// Requests that already know their user finish as that user. A login at the same moment may remain. To end the
+    /// sessions of somebody else, call `removeSessions(ofUser:except:)` of the store.
+    public func logOutEverywhere() async throws {
+        let session = try await requireStoredSession()
+        try await store.removeSessions(ofUser: session.user, except: nil)
+        try await logOut()
+    }
+
+    /// Like `logOutEverywhere()`, but this session remains.
+    public func logOutElsewhere() async throws {
+        let session = try await requireStoredSession()
+        try await store.removeSessions(ofUser: session.user, except: session.id)
+    }
+
+    /// Asks the store again: a session that was ended while its request was running must not end others.
+    private func requireStoredSession() async throws -> (id: String, user: String) {
+        if let id, let user = try await store.user(ofSession: id) { return (id, user) }
+        throw RequestError(.unauthorized, "Please log in.")
     }
 
     /// 256 bits from the system's generator for cryptographic purposes.

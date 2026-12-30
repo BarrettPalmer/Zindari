@@ -7,7 +7,7 @@ private struct Failure: Error, Equatable {}
 
 /// Runs `body` with an empty schema of its own, so that tests can run at the same time. Scripts/with-database.sh provides the
 /// address.
-private func withDatabase(
+func withDatabase(
     queryTimeLimit: Duration = .seconds(20), _ body: @Sendable (PostgresDatabase) async throws -> Void
 ) async throws {
     let address = try #require(ProcessInfo.processInfo.environment["ZINDARI_TEST_DATABASE"])

@@ -1,10 +1,19 @@
 public import ZindariServer
 
-/// Keeps sessions in PostgreSQL, so that they outlive a restart and several servers can share them. Pass `migration` to
+/// Keeps sessions in PostgreSQL, so that they outlive a restart and several servers can share them. Pass `migrations` to
 /// `migrate(_:)` first.
 ///
 /// The table holds only a hash of each identifier. Whoever reads the table cannot use it to log in.
 public struct PostgresSessionStore: SessionStore {
+    /// Every change to the table, in order.
+    public static let migrations = [
+        migration,
+        // Without it, ending the sessions of a user reads the whole table.
+        Migration(
+            "zindari sessions by user", "CREATE INDEX zindari_sessions_user_id ON zindari_sessions (user_id)"),
+    ]
+
+    /// Only the table. Use `migrations`, which also has what was added later.
     public static let migration = Migration(
         "zindari sessions",
         "CREATE TABLE zindari_sessions (id_hash bytea PRIMARY KEY, user_id text NOT NULL, ends_at timestamptz NOT NULL)",
@@ -39,5 +48,15 @@ public struct PostgresSessionStore: SessionStore {
     public func remove(session id: String) async throws {
         try await database.query(
             "DELETE FROM zindari_sessions WHERE id_hash = sha256(convert_to(\(id), 'UTF8'))")
+    }
+
+    public func removeSessions(ofUser user: String, except id: String?) async throws {
+        // Ended sessions are left to `save`, so that the two statements do not wait for each other's rows.
+        try await database.query(
+            """
+            DELETE FROM zindari_sessions
+            WHERE user_id = \(user) AND ends_at > now()
+                AND id_hash IS DISTINCT FROM sha256(convert_to(\(id), 'UTF8'))
+            """)
     }
 }

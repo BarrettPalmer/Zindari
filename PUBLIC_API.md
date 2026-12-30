@@ -139,8 +139,8 @@ show their page without loading a document. It is available only when compiling 
 | `ServerApplication(_:files:middleware:trustedOrigins:timeLimit:onError:)`, `respond(to:)` | Finds the first handler that fits, then a file, and always gives a response |
 | `Middleware(_:)` | A step around every request |
 | `request[Value.self]` | A value that a middleware passes on |
-| `Middleware.sessions(in:lifetime:isSecure:)`, `request.session` | Who is logged in: `user()`, `requireUser()`, `logIn(as:)`, `logOut()` |
-| `SessionStore`, `MemorySessionStore` | Where sessions are kept. Identifiers are secrets; a permanent store keeps only their hash |
+| `Middleware.sessions(in:lifetime:isSecure:)`, `request.session` | Who is logged in: `user()`, `requireUser()`, `logIn(as:)`, `logOut()`, `logOutEverywhere()`, `logOutElsewhere()` |
+| `SessionStore`, `MemorySessionStore` | Where sessions are kept. Identifiers are secrets; a permanent store keeps only their hash. `removeSessions(ofUser:except:)` ends those of one user. Pass `PostgresSessionStore.migrations` to `migrate(_:)` |
 | `LoginCodes(in:sender:lifetime:compose:)` | Proves that somebody can read the email of an address. `send(to:)` returns an identifier for the browser; `confirm(_:id:address:)` returns once for the right code and otherwise throws status 422 |
 | `LoginCodeStore`, `LoginCode`, `MemoryLoginCodeStore` | Where codes are kept. `ZindariPostgres` has `PostgresLoginCodeStore` |
 | `EmailSender`, `EmailMessage`, `EmailAddress`, `RecordingEmailSender` | One message to one person. Recipient and subject cannot add headers; HTML is sent as it is |
