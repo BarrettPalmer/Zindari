@@ -61,6 +61,13 @@ node Tests/Browser/server.js
 # open http://127.0.0.1:4173/Examples/Tasks/dist/Tasks-embedded/index.html
 ```
 
+To start an application of your own, name a folder outside this repository. It refers to this checkout, because Zindari is
+not published. Its README shows how to build, test and run it:
+
+```sh
+node Scripts/create.mjs ../MyApp                # add --server for one with a Swift server
+```
+
 To work on an application, let it rebuild and reload after each change:
 
 ```sh

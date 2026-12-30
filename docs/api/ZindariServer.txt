@@ -95,6 +95,7 @@ MemoryLoginCodeStore.save(_:limit:period:)  |  func save(_ login: LoginCode, lim
 MemorySessionStore  |  actor MemorySessionStore
 MemorySessionStore.init()  |  init()
 MemorySessionStore.remove(session:)  |  func remove(session id: String)
+MemorySessionStore.removeSessions(ofUser:except:)  |  func removeSessions(ofUser user: String, except id: String?)
 MemorySessionStore.save(session:user:lifetime:)  |  func save(session id: String, user: String, lifetime: Duration)
 MemorySessionStore.user(ofSession:)  |  func user(ofSession id: String) -> String?
 Method  |  enum Method
@@ -183,10 +184,13 @@ ServerApplication.respond(to:)  |  func respond(to request: Request) async -> Re
 Session  |  actor Session
 Session.logIn(as:)  |  func logIn(as user: String) async throws
 Session.logOut()  |  func logOut() async throws
+Session.logOutElsewhere()  |  func logOutElsewhere() async throws
+Session.logOutEverywhere()  |  func logOutEverywhere() async throws
 Session.requireUser()  |  func requireUser() async throws -> String
 Session.user()  |  func user() async throws -> String?
 SessionStore  |  protocol SessionStore : Sendable
 SessionStore.remove(session:)  |  func remove(session id: String) async throws
+SessionStore.removeSessions(ofUser:except:)  |  func removeSessions(ofUser user: String, except id: String?) async throws
 SessionStore.save(session:user:lifetime:)  |  func save(session id: String, user: String, lifetime: Duration) async throws
 SessionStore.user(ofSession:)  |  func user(ofSession id: String) async throws -> String?
 SiteFiles  |  struct SiteFiles

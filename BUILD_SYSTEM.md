@@ -5,6 +5,7 @@ Today it consists of shell scripts around SwiftPM.
 | Script | Purpose |
 |---|---|
 | `Scripts/build-web.sh <package> <executable> [embedded or full]` | Release build into `<package>/dist/` |
+| `node Scripts/create.mjs <folder> [--server]` | Creates a new application outside this repository, with a README, a test and, if wanted, a server |
 | `node Scripts/dev.mjs <package> <browser executable> [server executable]` | Builds, shows and rebuilds an application while you edit it |
 | `Scripts/check.sh` | Static checks, public API, native tests |
 | `Scripts/check.sh --static` | Static checks only; takes seconds |

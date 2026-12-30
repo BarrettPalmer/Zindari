@@ -15,6 +15,7 @@ git ls-files --cached --others --exclude-standard -- '*.swift' | tr '\n' '\0' \
   | xargs -0 swift format lint --strict --parallel && echo "Format checks passed." || status=1
 node Scripts/check-standards.mjs || status=1
 node Scripts/test-checks.mjs || status=1
+node Scripts/test-create.mjs > /dev/null && echo "Tests of new applications passed." || status=1
 Scripts/check-isolation.sh || status=1
 Scripts/check-links.sh || status=1
 [ "$status" -eq 0 ] || exit 1
@@ -50,4 +51,5 @@ if [ "$level" = --web ]; then
   swift build --package-path Examples/Orders --product OrdersServer
   cp "$(swift build --package-path Examples/Orders --show-bin-path)/OrdersServer" Examples/Orders/dist/
   (cd Tests/Browser && node_modules/.bin/playwright test)
+  node Scripts/test-create.mjs --web
 fi

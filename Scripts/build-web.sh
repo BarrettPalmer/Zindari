@@ -23,7 +23,10 @@ scratch="$package/.build/web-$variant"
 tables=
 [ "$variant" != embedded ] || tables=', "-lswiftUnicodeDataTables"'
 mkdir -p "$scratch"
-cat > "$scratch/toolset.json" <<EOF
+# SwiftPM cannot read a toolset from a path with a space, and the package may be in one.
+toolset="$(mktemp -d /tmp/zindari-toolset.XXXXXX)"
+trap 'rm -r "$toolset"' EXIT
+cat > "$toolset/toolset.json" <<EOF
 {
   "schemaVersion": "1.0",
   "swiftCompiler": { "extraCLIOptions": ["-Xclang-linker", "-mexec-model=reactor"] },
@@ -32,7 +35,7 @@ cat > "$scratch/toolset.json" <<EOF
 EOF
 
 arguments=(
-  --package-path "$package" --product "$product" --swift-sdk "$sdk" --toolset "$scratch/toolset.json" -c release
+  --package-path "$package" --product "$product" --swift-sdk "$sdk" --toolset "$toolset/toolset.json" -c release
   --scratch-path "$scratch"
   -Xswiftc -Osize
   # Leaves a hash of temporary compiler state out of the output, which makes builds reproducible. It only disables
