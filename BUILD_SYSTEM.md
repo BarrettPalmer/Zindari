@@ -5,6 +5,7 @@ Today it consists of shell scripts around SwiftPM.
 | Script | Purpose |
 |---|---|
 | `Scripts/build-web.sh <package> <executable> [embedded or full]` | Release build into `<package>/dist/` |
+| `node Scripts/dev.mjs <package> <browser executable> [server executable]` | Builds, shows and rebuilds an application while you edit it |
 | `Scripts/check.sh` | Static checks, public API, native tests |
 | `Scripts/check.sh --static` | Static checks only; takes seconds |
 | `Scripts/check.sh --web` | Everything, then web builds, reproducibility and browser tests |
@@ -38,11 +39,15 @@ tested on one Mac only. See decision 0006.
 
 ## Hot reload
 
-None exists. These are different things and must not be conflated:
+`Scripts/dev.mjs` rebuilds an application after each change and then reloads the page. If a build fails, the page stays and
+shows the errors. An application with a server of its own is reached through the development server, which adds one script to
+each page; the application's cookies, policy and origin check work as usual. It accepts connections from this computer only.
+
+The page starts again after a reload. These are different things and must not be conflated:
 
 | Level | Feasibility |
 |---|---|
-| Full page reload after a rebuild | Straightforward; planned first |
+| Full page reload after a rebuild | Exists |
 | Incremental recompilation | SwiftPM provides it |
 | Component replacement | Would need separately loadable modules; unproven |
 | State-preserving reload | Could serialize signals across a page reload; unproven |

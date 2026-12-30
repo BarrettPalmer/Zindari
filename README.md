@@ -39,6 +39,7 @@ struct Main {
 - Login with one-time codes sent by email. An adapter for a real email provider does not exist yet.
 - A PostgreSQL adapter with transactions, migrations and stored sessions. Application logic does not depend on it.
 - A Linux container with the server and the web files.
+- A development server that rebuilds, reloads the page and shows build errors in it.
 - Browser rendering through WebAssembly, tested in Chrome, Firefox and WebKit.
 
 There is no password check, file storage or email provider yet, and the CLI and native renderers do **not** exist. The server
@@ -56,6 +57,14 @@ Scripts/check.sh                                # standards, hooks, API, native 
 Scripts/build-web.sh Examples/Tasks Tasks       # writes Examples/Tasks/dist/Tasks-embedded
 node Tests/Browser/server.js
 # open http://127.0.0.1:4173/Examples/Tasks/dist/Tasks-embedded/index.html
+```
+
+To work on an application, let it rebuild and reload after each change:
+
+```sh
+node Scripts/dev.mjs Examples/Tasks Tasks
+# with a server; the terminal then shows the codes for logging in:
+EMAIL_DELIVERY=log node Scripts/dev.mjs Examples/Orders OrdersClient OrdersServer
 ```
 
 A complete application with a server, a database and pages rendered on the server runs with Docker alone:
