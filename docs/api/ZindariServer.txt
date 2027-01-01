@@ -110,6 +110,7 @@ Method.put  |  case put
 Middleware  |  struct Middleware
 Middleware.Next  |  typealias Next = @Sendable (Request) async -> Response
 Middleware.init(_:)  |  init(_ respond: @escaping @Sendable (Request, Next) async throws -> Response)
+Middleware.limit(_:per:proxies:where:)  |  static func limit(_ requests: Int, per period: Duration, proxies: Int = 0, where applies: @escaping @Sendable (Request) -> Bool = { _ in true }) -> Middleware
 Middleware.sessions(in:lifetime:isSecure:)  |  static func sessions(in store: any SessionStore, lifetime: Duration = .seconds(14 * 24 * 60 * 60), isSecure: Bool = true) -> Middleware
 Model  |  protocol Model
 Model.init(json:)  |  init(json: JSONValue) throws(JSONError)
@@ -132,8 +133,9 @@ Request.address  |  let address: Address?
 Request.body  |  let body: RequestBody
 Request.headers  |  var headers: Headers
 Request.id  |  let id: String
-Request.init(_:_:headers:body:)  |  init(_ method: Method, _ target: String, headers: Headers = Headers(), body: RequestBody = RequestBody([]))
+Request.init(_:_:headers:body:peerAddress:)  |  init(_ method: Method, _ target: String, headers: Headers = Headers(), body: RequestBody = RequestBody([]), peerAddress: String? = nil)
 Request.method  |  let method: Method
+Request.peerAddress  |  let peerAddress: String?
 Request.session  |  var session: Session { get throws }
 Request.subscript(_:)  |  subscript<Value>(type: Value.Type) -> Value? where Value : Sendable { get set }
 Request.target  |  let target: String

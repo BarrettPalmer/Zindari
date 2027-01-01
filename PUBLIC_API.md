@@ -138,6 +138,7 @@ show their page without loading a document. It is available only when compiling 
 |---|---|
 | `ServerApplication(_:files:middleware:trustedOrigins:timeLimit:onError:)`, `respond(to:)` | Finds the first handler that fits, then a file, and always gives a response |
 | `Middleware(_:)` | A step around every request |
+| `Middleware.limit(_:per:proxies:where:)` | Refuses a client that sends too many requests, with status 429. Counts are kept in each process |
 | `request[Value.self]` | A value that a middleware passes on |
 | `Middleware.sessions(in:lifetime:isSecure:)`, `request.session` | Who is logged in: `user()`, `requireUser()`, `logIn(as:)`, `logOut()`, `logOutEverywhere()`, `logOutElsewhere()` |
 | `SessionStore`, `MemorySessionStore` | Where sessions are kept. Identifiers are secrets; a permanent store keeps only their hash. `removeSessions(ofUser:except:)` ends those of one user. Pass `PostgresSessionStore.migrations` to `migrate(_:)` |
@@ -146,7 +147,7 @@ show their page without loading a document. It is available only when compiling 
 | `EmailSender`, `EmailMessage`, `EmailAddress`, `RecordingEmailSender` | One message to one person. Recipient and subject cannot add headers; HTML is sent as it is |
 | `SiteFiles` | The files of a website, kept in memory. `name.gz` is sent as the compressed form of `name`. Browsers load unchanged files only once |
 | `Handler(_:_:respond:)` | Answers one `Method` on one `Route`, with typed values |
-| `Request`, `RequestBody.collect(upTo:)` | An untrusted request; content is read with a limit |
+| `Request`, `RequestBody.collect(upTo:)` | An untrusted request; content is read with a limit. `peerAddress` is the address of the connection |
 | `Response(title:data:page:)`, `Response(title:at:data:page:)` | A page as HTML, with the data it shows |
 | `Response(text:)`, `Response(json:)`, `ResponseBody(_:)`, `ResponseBody(streaming:)` | Complete or streamed content |
 | `RequestError(_:_:)` | Stops a request with a status and a message for the client |

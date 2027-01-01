@@ -38,7 +38,9 @@ struct Main {
         let application = ServerApplication(
             pageHandlers(for: orders) + endpointHandlers(for: orders) + logins,
             files: try SiteFiles(contentsOf: settings.files),
-            middleware: [.sessions(in: sessions, isSecure: !settings.allowsHTTP)]
+            middleware: settings.loginLimits.middleware + [
+                .sessions(in: sessions, isSecure: !settings.allowsHTTP)
+            ]
         ) { error, request in
             print("Request \(request.id) failed: \(String(reflecting: error))")
         }

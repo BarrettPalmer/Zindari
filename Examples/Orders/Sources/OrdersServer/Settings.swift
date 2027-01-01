@@ -10,6 +10,7 @@ struct Settings: Equatable {
     /// Only for development. Cookies then also travel without encryption.
     var allowsHTTP = false
     var emailDelivery: EmailDelivery
+    var loginLimits: LoginLimits
 
     /// A provider for real email becomes another case here.
     enum EmailDelivery {
@@ -17,8 +18,8 @@ struct Settings: Equatable {
         case log
     }
 
-    /// Reads `HOST`, `PORT`, `WEB_FILES`, `DATABASE_URL`, `ALLOW_HTTP` and `EMAIL_DELIVERY`. A wrong value stops the server
-    /// at once.
+    /// Reads `HOST`, `PORT`, `WEB_FILES`, `DATABASE_URL`, `ALLOW_HTTP`, `EMAIL_DELIVERY` and those of `LoginLimits`. A wrong
+    /// value stops the server at once.
     init(environment: [String: String]) throws {
         guard let files = environment["WEB_FILES"], !files.isEmpty else {
             throw SettingsError(description: "WEB_FILES must name the folder with the web build")
@@ -31,6 +32,7 @@ struct Settings: Equatable {
                     + "EMAIL_DELIVERY=log writes login codes to the server's log")
         }
         emailDelivery = .log
+        loginLimits = try LoginLimits(environment: environment)
         if let host = environment["HOST"] { self.host = host }
         if let text = environment["PORT"] {
             guard let port = UInt16(text), port > 0 else {

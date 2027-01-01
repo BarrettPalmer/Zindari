@@ -24,8 +24,19 @@ extension ServerApplication {
     }
 }
 
+/// Hummingbird's usual context does not tell who is connected.
+struct ConnectionContext: RequestContext {
+    var coreContext: CoreRequestContextStorage
+    let peerAddress: String?
+
+    init(source: ApplicationRequestContextSource) {
+        coreContext = .init(source: source)
+        peerAddress = source.channel.remoteAddress?.ipAddress
+    }
+}
+
 struct HummingbirdResponder: HTTPResponder {
-    typealias Context = BasicRequestContext
+    typealias Context = ConnectionContext
 
     let application: ServerApplication
 
@@ -36,7 +47,8 @@ struct HummingbirdResponder: HTTPResponder {
         let response = await application.respond(
             to: ZindariServer.Request(
                 method, request.head.path ?? "", headers: headers(of: request),
-                body: ZindariServer.RequestBody(request.body.map { Array($0.readableBytesView) })))
+                body: ZindariServer.RequestBody(request.body.map { Array($0.readableBytesView) }),
+                peerAddress: context.peerAddress))
         return convert(response)
     }
 

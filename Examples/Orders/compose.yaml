@@ -11,6 +11,9 @@ services:
       ALLOW_HTTP: "true"
       # Login codes appear in the output of this service. Whoever reads it can log in as anybody.
       EMAIL_DELIVERY: log
+      # Each client may ask for this many codes an hour, and try this many. Behind a proxy, also set TRUSTED_PROXIES.
+      LOGIN_CODES_PER_HOUR: ${LOGIN_CODES_PER_HOUR:-20}
+      LOGIN_ATTEMPTS_PER_HOUR: ${LOGIN_ATTEMPTS_PER_HOUR:-60}
     ports: ["127.0.0.1:${ORDERS_PORT:-8080}:8080"]
     read_only: true
     cap_drop: [ALL]

@@ -38,6 +38,12 @@ try await application.serve(port: 8080)
   `trustedOrigins`. GET handlers must never change anything, because they are not checked.
 - `Middleware.sessions(in:)` gives requests a `session`. `logIn(as:)` starts one after the application has checked the user;
   Zindari has no password check. `LoginCodes` lets people log in with a code sent by email. The store is asked only when a handler needs the user. A session has a fixed lifetime.
+- `Middleware.limit(_:per:)` refuses a client that sends too much with status 429 and `Retry-After`. The client is the
+  address of the connection, and for IPv6 its network of 64 bits. Requests without a known address share one limit.
+  Behind a proxy, all users share one limit unless the application gives the number of trusted `proxies`. The client then
+  comes from `X-Forwarded-For`, so each proxy must append to it, and the server must not be reachable around them. Counts
+  live in the memory of each process: with several servers a client may send that many times more, and a restart
+  forgets them. Requests from other websites count too, unless `where` leaves them out as the Orders example does.
 - `logOutEverywhere()` ends every session of the user, `logOutElsewhere()` every other one. Every session saved before the
   call began is gone when it returns. A login that overlaps the call may remain, and a request that already knows its user
   finishes as that user. Login codes that were sent stay valid, so whoever still reads the user's email can log in again.
@@ -67,9 +73,10 @@ root, and takes its settings from the environment. `compose.yaml` adds a databas
 
 **On a Mac**, Hummingbird 2.29 needs the Foundation of Xcode 27. With Xcode 26, the adapter does not compile.
 
-**Not there yet:** a limit on the number of connections, a limit on how slowly a client may read or send headers, limits for
-each client address, HTTPS, and compression of answers from handlers. Put a proxy in front. Without a limit there,
-somebody can have codes sent to many addresses, or use up the hourly codes of one.
+**Not there yet:** a limit on the number of connections, a limit on how slowly a client may read or send headers, HTTPS, and
+compression of answers from handlers. Put a proxy in front. In the Orders example, each client may ask for 20 codes and
+try 60 an hour (`LOGIN_CODES_PER_HOUR`, `LOGIN_ATTEMPTS_PER_HOUR`); set `TRUSTED_PROXIES` to the number of proxies.
+Somebody can still use up the hourly codes of one address, and somebody with many addresses can still ask for many.
 
 ## Intended shape
 

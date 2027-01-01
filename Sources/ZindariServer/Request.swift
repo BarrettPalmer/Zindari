@@ -1,6 +1,6 @@
 import ZindariRouter
 
-/// One request, independent of the server that received it. Everything in it is untrusted, except `id`.
+/// One request, independent of the server that received it. Everything in it is untrusted, except `id` and `peerAddress`.
 public struct Request: Sendable {
     /// Chosen by Zindari. The response carries it as `x-request-id`, which connects a report from a user with the log.
     public let id: String
@@ -11,10 +11,13 @@ public struct Request: Sendable {
     public let address: Address?
     public var headers: Headers
     public let body: RequestBody
+    /// The IP address at the other end of the connection, which is a proxy's if one is in front. `nil` if it is unknown.
+    public let peerAddress: String?
     private var values: [ObjectIdentifier: any Sendable] = [:]
 
     public init(
-        _ method: Method, _ target: String, headers: Headers = Headers(), body: RequestBody = RequestBody([])
+        _ method: Method, _ target: String, headers: Headers = Headers(), body: RequestBody = RequestBody([]),
+        peerAddress: String? = nil
     ) {
         let digits = String(UInt64.random(in: .min ... .max), radix: 16)
         id = String(repeating: "0", count: 16 - digits.count) + digits
@@ -23,6 +26,7 @@ public struct Request: Sendable {
         address = Address(parsing: target)
         self.headers = headers
         self.body = body
+        self.peerAddress = peerAddress
     }
 
     /// A value that a middleware adds for later steps, one for each type.

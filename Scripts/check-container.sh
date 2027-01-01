@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ $# -gt 0 ] || set -- chrome-embedded firefox-embedded webkit-embedded
 export ORDERS_PORT=4177
+# The browser tests log in many times from one address.
+export LOGIN_CODES_PER_HOUR=1000 LOGIN_ATTEMPTS_PER_HOUR=1000
 address="http://127.0.0.1:$ORDERS_PORT/"
 compose() { docker compose --project-name zindari-check --file Examples/Orders/compose.yaml "$@"; }
 # The tests read login codes in the server's output.
